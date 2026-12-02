@@ -235,7 +235,7 @@
         <div class="shell">
           <div class="selected-work-heading">
             <p class="eyebrow"><span></span> Selected work</p>
-            <h2 id="selected-work-title">Engineering decisions. Measurable impact.</h2>
+            <h2 id="selected-work-title">Engineering decisions. <span class="text-accent">Measurable impact.</span></h2>
             <p>Explore the systems, tradeoffs, and outcomes behind my work.</p>
           </div>
           <div class="selected-work-grid">
@@ -270,7 +270,7 @@
         <div class="about-intro">
           <div class="section-heading">
             <p class="eyebrow"><span></span> About</p>
-            <h2 id="about-title">Deep engineering.<br />Practical leadership.</h2>
+            <h2 id="about-title">Deep engineering.<br /><span class="text-accent">Practical leadership.</span></h2>
           </div>
 
           <div class="career-snapshot-row">
@@ -324,72 +324,195 @@
 
       <section class="section expertise-section" id="expertise" aria-labelledby="expertise-title">
         <div class="shell">
-          <div class="section-heading wide-heading">
-            <div>
-              <p class="eyebrow"><span></span> Core expertise</p>
-              <h2 id="expertise-title">A backend foundation built for complexity.</h2>
+          <div class="skills-heading">
+            <h2 id="expertise-title">Engineering <span class="text-accent">expertise</span></h2>
+            <p>I design backend and data platforms for enterprise products and lead cross-team work on integrations, migrations, and production reliability.</p>
+          </div>
+
+          <div class="skills-grid">
+            <article class="skills-card">
+              <h3><i class="ph ph-stack" aria-hidden="true"></i><span>Backend &amp; distributed systems</span></h3>
+              <p class="skills-card-summary">I design backend APIs and distributed services with clear contracts and safe upgrade paths.</p>
+              <ul class="skills-list" role="list">
+                <li>C#</li><li>.NET</li><li>ASP.NET Core</li><li>System design</li><li>Microservices</li><li>API design</li>
+              </ul>
+              <a class="skills-link" href="#story-cloud-attachments">Read the attachment platform story</a>
+            </article>
+
+            <article class="skills-card">
+              <h3><i class="ph ph-cloud" aria-hidden="true"></i><span>Cloud &amp; platform reliability</span></h3>
+              <p class="skills-card-summary">I operate cloud services, automate deployments, and manage reporting workspaces in production.</p>
+              <ul class="skills-list" role="list">
+                <li>AWS</li><li>Azure</li><li>CI/CD</li><li>Docker</li><li>Power BI workspaces</li>
+              </ul>
+              <a class="skills-link" href="#story-cloud-attachments">Read the cloud migration story</a>
+            </article>
+
+            <article class="skills-card">
+              <h3><i class="ph ph-database" aria-hidden="true"></i><span>Data platforms &amp; integrations</span></h3>
+              <p class="skills-card-summary">I build data pipelines, tune SQL workloads, and connect enterprise systems to analytics and embedded reporting.</p>
+              <ul class="skills-list" role="list">
+                <li>SQL Server</li><li>ETL</li><li>Power BI</li><li>Data modeling</li>
+              </ul>
+              <a class="skills-link" href="#story-enterprise-integration">Read the enterprise integration story</a>
+            </article>
+
+            <article class="skills-card">
+              <h3><i class="ph ph-users" aria-hidden="true"></i><span>Technical leadership</span></h3>
+              <p class="skills-card-summary">I guide architecture decisions, mentor engineers, and coordinate delivery across teams and regions.</p>
+              <ul class="skills-list" role="list">
+                <li>Architecture reviews</li><li>Mentoring</li><li>Cross-team delivery</li><li>Code reviews</li>
+              </ul>
+              <a class="skills-link" href="#technical-leadership">Read the leadership story</a>
+            </article>
+
+            <article class="skills-card">
+              <h3><i class="ph ph-robot" aria-hidden="true"></i><span>AI engineering &amp; automation</span></h3>
+              <p class="skills-card-summary">I build AI agents and integrate them into engineering workflows for troubleshooting and technical reviews.</p>
+              <ul class="skills-list" role="list">
+                <li>AI agents</li><li>AI workflow integration</li><li>MCP</li>
+              </ul>
+              <a class="skills-link" href="#story-ai-diagnostics">Read the AI diagnostics story</a>
+            </article>
+
+            <article class="skills-card">
+              <h3><i class="ph ph-browser" aria-hidden="true"></i><span>Product engineering</span></h3>
+              <p class="skills-card-summary">I modernize user-facing workflows and connect them to backend services through dependable APIs.</p>
+              <ul class="skills-list" role="list">
+                <li>Angular</li><li>TypeScript</li><li>JavaScript</li><li>API integration</li><li>UI modernization</li>
+              </ul>
+              <a class="skills-link" href="#story-report-authorization">Read the report access story</a>
+            </article>
+          </div>
+
+          <details class="skills-stack">
+            <summary>Full technology stack <i class="ph ph-caret-down" aria-hidden="true"></i></summary>
+            <div class="skills-stack-grid">
+              <div>
+                <h3>Backend &amp; distributed systems</h3>
+                <ul class="skills-list skills-stack-list" role="list">
+                  <li>
+                    <strong>.NET development</strong>
+                    <span>C#, ASP.NET Core Web API, Entity Framework, LINQ, and modernization to .NET 10</span>
+                  </li>
+                  <li>
+                    <strong>Backend architecture</strong>
+                    <span>System design, microservices, and design patterns</span>
+                  </li>
+                  <li>
+                    <strong>API design and testing</strong>
+                    <span>REST, JWT authentication, Postman, and Insomnia</span>
+                  </li>
+                  <li>
+                    <strong>Distributed communication</strong>
+                    <span>gRPC, NetMQ, WCF, service proxies, and RabbitMQ (familiarity)</span>
+                  </li>
+                  <li>
+                    <strong>Caching and error handling</strong>
+                    <span>Redis and exception handling</span>
+                  </li>
+                  <li>
+                    <strong>Additional development skills</strong>
+                    <span>Visual Studio, VS Code, and Python (basics)</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Cloud &amp; platform reliability</h3>
+                <ul class="skills-list skills-stack-list" role="list">
+                  <li>
+                    <strong>AWS</strong>
+                    <span>Amazon ECS and Amazon S3</span>
+                  </li>
+                  <li>
+                    <strong>Azure</strong>
+                    <span>Azure App Service, Azure SQL, Azure Cosmos DB, Microsoft Entra ID B2B automation, and Azure Service Bus (familiarity)</span>
+                  </li>
+                  <li>
+                    <strong>Delivery and automation</strong>
+                    <span>CI/CD, Docker, Git, GitHub Enterprise, PowerShell, and Jenkins troubleshooting</span>
+                  </li>
+                  <li>
+                    <strong>Cloud architecture and operations</strong>
+                    <span>Production monitoring, Application Insights, failure recovery, batch processing, and restartable migrations</span>
+                  </li>
+                  <li>
+                    <strong>Platform security</strong>
+                    <span>Secrets management and rotation, and vulnerability remediation (SAST, Mend)</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Data platforms &amp; integrations</h3>
+                <ul class="skills-list skills-stack-list" role="list">
+                  <li>
+                    <strong>SQL Server and MySQL</strong>
+                    <span>T-SQL, stored procedures and functions, SQL performance tuning, data modeling, schema normalization, SQL Server Management Studio, and SQL Server Profiler</span>
+                  </li>
+                  <li>
+                    <strong>Data pipelines and integrations</strong>
+                    <span>ETL, scheduled data exports, SSIS, SSAS, and IBM Planning Analytics</span>
+                  </li>
+                  <li>
+                    <strong>Power BI</strong>
+                    <span>Embedded reporting, role-based report authorization, dataset provisioning and publishing, refresh and gateway operations, capacity and workspace management, and Power BI Desktop (coursework)</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Technical leadership</h3>
+                <ul class="skills-list skills-stack-list" role="list">
+                  <li>
+                    <strong>Engineering reviews</strong>
+                    <span>Architecture reviews, code reviews, and technical credential reviews</span>
+                  </li>
+                  <li>
+                    <strong>Mentoring and delivery</strong>
+                    <span>Technical mentoring, cross-team delivery, release coordination, and Scrum facilitation</span>
+                  </li>
+                  <li>
+                    <strong>Incident response</strong>
+                    <span>Incident troubleshooting and root cause analysis</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>AI engineering &amp; automation</h3>
+                <ul class="skills-list skills-stack-list" role="list">
+                  <li>
+                    <strong>AI agent development</strong>
+                    <span>AI workflow integration, Model Context Protocol (MCP), agent-assisted technical reviews, and AI-assisted diagnostics</span>
+                  </li>
+                  <li>
+                    <strong>LLM applications</strong>
+                    <span>Prompt engineering, AI-assisted development, LLM document summarization, and OpenAI API (prototype)</span>
+                  </li>
+                  <li>
+                    <strong>Generative AI learning</strong>
+                    <span>Amazon Bedrock (hands-on learning), RAG and LangChain (coursework)</span>
+                  </li>
+                  <li>
+                    <strong>Search and log analysis</strong>
+                    <span>Elasticsearch, OpenSearch, and ELK Stack</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3>Product engineering</h3>
+                <ul class="skills-list skills-stack-list" role="list">
+                  <li>
+                    <strong>Frontend development</strong>
+                    <span>Angular, AngularJS, TypeScript, JavaScript, UI modernization, and React (basics)</span>
+                  </li>
+                  <li>
+                    <strong>Integration and testing</strong>
+                    <span>API integration, end-to-end validation, and Playwright troubleshooting</span>
+                  </li>
+                </ul>
+              </div>
             </div>
-            <p>From system design to production observability, I work across the layers that make enterprise software dependable.</p>
-          </div>
-
-          <div class="expertise-grid" aria-label="Three engineering pillars">
-            <section class="expertise-pillar expertise-pillar-systems" aria-labelledby="expertise-pillar-systems-title">
-              <header class="expertise-pillar-header">
-                <h3 id="expertise-pillar-systems-title">Systems engineering</h3>
-              </header>
-              <article class="expertise-card featured">
-                <span class="card-number">01</span><span class="card-symbol blue" aria-hidden="true"><i class="ph ph-circles-four"></i></span>
-                <h4>Distributed systems</h4>
-                <p>Microservices, concurrency, messaging, caching, failure recovery, and resilient communication patterns.</p>
-                <ul class="expertise-tags" aria-label="Distributed systems skills"><li>Microservices</li><li>Messaging</li><li>Caching</li><li>Concurrency</li></ul>
-              </article>
-              <article class="expertise-card">
-                <span class="card-number">02</span><span class="card-symbol violet" aria-hidden="true"><i class="ph ph-shield-check"></i></span>
-                <h4>Architecture &amp; reliability</h4>
-                <p>System design, fault tolerance, observability, performance optimization, and production operations.</p>
-                <ul class="expertise-tags" aria-label="Architecture and reliability skills"><li>System design</li><li>Observability</li><li>Performance</li><li>Fault tolerance</li></ul>
-              </article>
-            </section>
-
-            <section class="expertise-pillar expertise-pillar-platforms" aria-labelledby="expertise-pillar-platforms-title">
-              <header class="expertise-pillar-header">
-                <h3 id="expertise-pillar-platforms-title">Platforms &amp; integration</h3>
-              </header>
-              <article class="expertise-card">
-                <span class="card-number">03</span><span class="card-symbol blue" aria-hidden="true"><i class="ph ph-cloud-check"></i></span>
-                <h4>Cloud platforms</h4>
-                <p>Azure, AWS S3, cloud-native services, CI/CD, Application Insights, and secure platform modernization.</p>
-                <ul class="expertise-tags" aria-label="Cloud platform skills"><li>Azure</li><li>AWS S3</li><li>CI/CD</li><li>Application Insights</li></ul>
-              </article>
-              <article class="expertise-card">
-                <span class="card-number">04</span><span class="card-symbol violet" aria-hidden="true"><i class="ph ph-plugs-connected"></i></span>
-                <h4>APIs &amp; integration</h4>
-                <p>REST, gRPC, NetMQ, secure authentication, service contracts, batching, retries, and platform interoperability.</p>
-                <ul class="expertise-tags" aria-label="API and integration skills"><li>REST</li><li>gRPC</li><li>NetMQ</li><li>Authentication</li></ul>
-              </article>
-            </section>
-
-            <section class="expertise-pillar expertise-pillar-data" aria-labelledby="expertise-pillar-data-title">
-              <header class="expertise-pillar-header">
-                <h3 id="expertise-pillar-data-title">Data &amp; intelligence</h3>
-              </header>
-              <article class="expertise-card">
-                <span class="card-number">05</span><span class="card-symbol blue" aria-hidden="true"><i class="ph ph-database"></i></span>
-                <h4>Data platforms</h4>
-                <p>SQL Server, ETL, SSIS, SSAS, Cosmos DB, Redis, Elasticsearch, analytical workflows, and large migrations.</p>
-                <ul class="expertise-tags" aria-label="Data platform skills"><li>SQL Server</li><li>Power BI</li><li>Elasticsearch</li><li>OpenSearch</li><li>Redis</li></ul>
-              </article>
-              <article class="expertise-card">
-                <span class="card-number">06</span><span class="card-symbol violet" aria-hidden="true"><i class="ph ph-brain"></i></span>
-                <h4>AI-assisted solutions</h4>
-                <p>LLMs, Amazon Bedrock, MCP, prompt engineering, AI agents, and intelligent production observability.</p>
-                <ul class="expertise-tags" aria-label="AI-assisted solution skills"><li>LLMs</li><li>MCP</li><li>Amazon Bedrock</li><li>AI agents</li></ul>
-              </article>
-            </section>
-          </div>
-          <div class="core-stack" aria-label="Core technology stack">
-            <span>Core stack</span><strong>C#</strong><strong>.NET</strong><strong>ASP.NET Core</strong><strong>SQL Server</strong><strong>Azure</strong><strong>Elasticsearch</strong><strong>Power BI</strong>
-          </div>
+          </details>
+          <p class="skills-learning"><a class="skills-link" href="#learning-credentials">View learning &amp; credentials</a></p>
         </div>
       </section>
 
@@ -398,7 +521,7 @@
           <div class="section-heading wide-heading stories-heading">
             <div>
               <p class="eyebrow"><span></span> Engineering stories</p>
-              <h2 id="stories-title">From product features to reusable platform capabilities.</h2>
+              <h2 id="stories-title">From features to <span class="text-accent">reusable platforms.</span></h2>
             </div>
             <p>Selected work from IBM Envizi showing how I approach architecture, scale, operational reliability, and technical enablement.</p>
           </div>
@@ -408,7 +531,7 @@
             <blockquote>Build solutions that solve the immediate requirement while creating a scalable foundation for future use cases.</blockquote>
             <div class="story-impact-row">
               <div><strong>10M</strong><span>attachments migrated</span></div>
-              <div><strong>300–400 GB</strong><span>database storage reduced</span></div>
+              <div><strong>1–2 TB</strong><span>database storage reduced</span></div>
               <div><strong>20+</strong><span>engineers mentored</span></div>
               <div><strong>60%</strong><span>estimated investigation reduction</span></div>
             </div>
@@ -437,7 +560,7 @@
 
             <article class="story-card" id="story-cloud-attachments">
               <div class="story-card-head"><span>02</span><p>Cloud modernization</p></div>
-              <div class="story-outcome"><span>Key outcome</span><strong>10M files migrated · 300–400 GB reduced</strong></div>
+              <div class="story-outcome"><span>Key outcome</span><strong>10M files migrated · 1–2 TB reduced</strong></div>
               <h3>Moving ten million attachments safely to object storage</h3>
               <p class="story-summary">Led the solution design and core development of a reusable .NET Core attachment platform backed by AWS S3.</p>
               <div class="story-role"><strong>My role</strong><span>Primary developer and solution designer for the reusable attachment platform and global migration.</span></div>
@@ -449,13 +572,13 @@
               <dl>
                 <div><dt>Problem</dt><dd>Migrate approximately 10 million database files globally without planned customer downtime.</dd></div>
                 <div><dt>Decisions</dt><dd>Stable object references, authorization-first pre-signed URLs, restartable batches, reconciliation, targeted retries, and a controlled rollback window.</dd></div>
-                <div><dt>Impact</dt><dd>Completed the migration across global environments and reduced database storage by an estimated 300–400 GB.</dd></div>
+                <div><dt>Impact</dt><dd>Completed the migration across global environments and reduced database storage by an estimated 1–2 TB.</dd></div>
               </dl>
               </details>
               <ul class="story-tags" aria-label="Technologies used"><li>.NET Core</li><li>AWS S3</li><li>APIs</li><li>Batch migration</li></ul>
             </article>
 
-            <article class="story-card">
+            <article class="story-card" id="story-report-authorization">
               <div class="story-card-head"><span>03</span><p>Platform security</p></div>
               <div class="story-outcome"><span>Key outcome</span><strong>Reusable reporting authorization foundation</strong></div>
               <h3>Creating reusable, granular reporting authorization</h3>
@@ -496,7 +619,7 @@
             </article>
           </div>
 
-          <article class="leadership-story">
+          <article class="leadership-story" id="technical-leadership">
             <p class="eyebrow"><span></span> Technical leadership</p>
             <h3>Building engineering capability alongside platform capability.</h3>
             <p>I have mentored approximately 20 engineers across architecture, SQL performance, Power BI, APIs, production troubleshooting, cloud design, deployment, and validation. I also lead recurring engineering sessions across India and Australia to discuss architecture decisions, production issues, and reusable implementation approaches.</p>
@@ -629,7 +752,7 @@
               </div>
             </article>
 
-          <article class="timeline-item">
+          <article id="experience-philips" class="timeline-item">
             <div class="timeline-date"><span>Dec 2021</span>Nov 2023</div>
             <div class="timeline-marker"><i></i></div>
             <div class="timeline-content">
@@ -659,7 +782,7 @@
             </div>
           </article>
 
-          <article class="timeline-item">
+          <article class="timeline-item" id="experience-carestack">
             <div class="timeline-date"><span>May 2018</span>Dec 2021</div>
             <div class="timeline-marker"><i></i></div>
             <div class="timeline-content">
@@ -730,7 +853,7 @@
         <div class="shell credentials-layout">
           <div class="section-heading">
             <p class="eyebrow"><span></span> Certifications &amp; recognition</p>
-            <h2 id="credentials-title">Recognition backed by sustained impact.</h2>
+            <h2 id="credentials-title">Recognized for what I build <span class="text-accent">and how I lead.</span></h2>
             <p>Selected awards, leadership recognition, and credentials reflecting technical depth and continuous growth.</p>
           </div>
           <div class="credential-grid recognition-featured" aria-label="Featured recognition">
@@ -836,7 +959,7 @@
               </div>
             </article>
           </div>
-          <div class="recognition-collection-heading">
+          <div class="recognition-collection-heading" id="learning-credentials">
             <h3>Credentials &amp; earlier recognition</h3>
             <p>Continuing to learn. Building on experience.</p>
           </div>
@@ -915,7 +1038,7 @@
         <div class="section-heading wide-heading">
           <div>
             <p class="eyebrow"><span></span><i class="ph ph-linkedin-logo eyebrow-icon" aria-hidden="true"></i> LinkedIn recommendations</p>
-            <h2 id="recommendations-title">Trusted by the people I build with.</h2>
+            <h2 id="recommendations-title">Trusted by the <span class="text-accent">people I build with.</span></h2>
           </div>
           <a class="text-link recommendation-profile-link" href="https://www.linkedin.com/in/arun-c-s/" target="_blank" rel="noreferrer">
             <i class="ph ph-linkedin-logo" aria-hidden="true"></i><span>View LinkedIn profile</span><i class="ph ph-arrow-up-right" aria-hidden="true"></i>
