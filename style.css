@@ -1018,7 +1018,7 @@ main { padding-top: 64px; }
 
 .experience-details { min-width: 0; }
 .timeline { --timeline-progress-value: 0; position: relative; min-width: 0; padding-top: 0; }
-.timeline-progress { position: absolute; z-index: 3; top: var(--timeline-progress-top, 0); left: var(--timeline-progress-left, 0); width: 2px; height: var(--timeline-progress-height, 0); pointer-events: none; background: linear-gradient(to bottom, #3d9cff, #6b7dff 72%, #9a82ff); border-radius: 999px; box-shadow: 0 0 14px rgba(65, 145, 255, .32); transform: translateX(-50%) scaleY(var(--timeline-progress-value)); transform-origin: top; transition: transform var(--motion-enter) var(--motion-ease); }
+.timeline-progress { position: absolute; z-index: 3; top: var(--timeline-progress-top, 0); left: var(--timeline-progress-left, 0); width: 2px; height: var(--timeline-progress-height, 0); pointer-events: none; background: linear-gradient(to bottom, #3d9cff, #6b7dff 72%, #9a82ff); border-radius: 999px; box-shadow: 0 0 14px rgba(65, 145, 255, .32); transform: translateX(-50%) scaleY(var(--timeline-progress-value)); transform-origin: top; }
 .timeline-item { position: relative; display: grid; grid-template-columns: 16px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 12px; padding-bottom: 44px; }
 .timeline-date { grid-column: 2; grid-row: 1; display: flex; align-items: center; gap: 5px; margin-bottom: 9px; color: #939ead; font: 650 10px/1.5 ui-monospace, monospace; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .timeline-date span { display: inline; color: #dce2eb; }
@@ -1038,6 +1038,9 @@ main { padding-top: 64px; }
 .company { flex: 0 0 auto; margin: 0; color: #72aaff; font-size: 11px; font-weight: 750; letter-spacing: .075em; line-height: 1.35; text-transform: uppercase; }
 .company-mark { display: block; margin: 0; color: #9cc9ff; font-size: 17px; font-weight: 700; letter-spacing: .02em; line-height: 1.25; text-transform: uppercase; transition: opacity var(--motion-enter) var(--motion-ease), transform var(--motion-enter) var(--motion-ease); }
 .company-mark + h3 { padding-left: 14px; border-left: 1px solid #536176; }
+.timeline-logo-link { display: block; flex: 0 0 auto; margin-left: auto; border-radius: 3px; }
+.timeline-logo-link + .timeline-logo-link { margin-left: 6px; }
+.timeline-logo-link:focus-visible { outline: 2px solid #9cc9ff; outline-offset: 4px; }
 .timeline-employer-logo {
   display: block;
   width: 54px;
@@ -1054,7 +1057,8 @@ main { padding-top: 64px; }
   border-radius: 4px;
 }
 .timeline-education-logo { width: 40px; height: 44px; filter: brightness(0) invert(1); }
-.timeline-college-logo { width: 54px; height: 44px; margin-left: 6px; }
+.timeline-college-logo { width: 48px; height: 48px; margin-left: 6px; }
+.timeline-logo-link > .timeline-employer-logo { margin: 0; }
 .education-item .company { color: #a992ff; }
 .job-heading h3 { min-width: 0; margin: 0; color: #f2f4f8; font-size: 19px; line-height: 1.18; letter-spacing: -.032em; overflow-wrap: break-word; }
 .job-heading .company-mark + h3 { letter-spacing: -.015em; }
@@ -1074,13 +1078,13 @@ main { padding-top: 64px; }
 .education-activities span { display: block; }
 .education-activities strong { color: #c9c2ec; font-size: 11px; font-weight: 650; }
 .education-activities span { margin-top: 3px; color: #8f98a6; font-size: 10px; line-height: 1.65; }
-.education-item .job-heading { grid-template-columns: minmax(0, 1fr); margin-bottom: 14px; }
+.education-item .job-heading { grid-template-columns: minmax(0, 1fr); margin-bottom: 18px; }
 .education-item .company-role-line { display: grid; align-items: start; gap: 6px; }
 .education-item .job-heading h3 { max-width: 580px; }
-.education-item .job-location { margin-top: 7px; }
-.education-item .timeline-content > .job-scope { margin-bottom: 8px; color: #8799b5; font-size: 11px; }
-.education-item .timeline-content > .job-summary { color: #d1d7e1; font-size: 15px; font-weight: 520; line-height: 1.5; }
-.education-item .timeline-content > .education-affiliation { margin-top: 3px; color: #7f8b9e; }
+.education-field { margin: 6px 0 0; color: #a3b4cd; font-size: 13px; font-weight: 600; line-height: 1.5; }
+.education-item .timeline-content > .job-summary { color: #dce3ed; font-size: 15px; font-weight: 650; line-height: 1.5; }
+.education-item .timeline-content > .education-affiliation { margin-top: 4px; color: #a0adbe; font-size: 12px; }
+.education-item .job-highlights { margin-top: 16px; }
 .education-item .timeline-content > .job-impact-label { margin-top: 20px; }
 .education-item .education-activities { gap: 12px; }
 .education-item .education-activities strong { color: #d2ccef; font-size: 12px; }
@@ -1104,8 +1108,8 @@ main { padding-top: 64px; }
   .timeline-date:has(.timeline-employer-logo) + .timeline-marker i { margin-top: 11px; }
   .timeline-date:has(.timeline-employer-logo-philips) { min-height: 48px; }
   .timeline-date:has(.timeline-employer-logo-philips) + .timeline-marker i { margin-top: 19px; }
-  .timeline-date:has(.timeline-education-logo) { min-height: 44px; }
-  .timeline-date:has(.timeline-education-logo) + .timeline-marker i { margin-top: 17px; }
+  .timeline-date:has(.timeline-education-logo) { min-height: 48px; }
+  .timeline-date:has(.timeline-education-logo) + .timeline-marker i { margin-top: 19px; }
 }
 
 @media (min-width: 600px) {
@@ -1113,11 +1117,12 @@ main { padding-top: 64px; }
   .timeline-date { grid-column: 1; grid-row: 1; display: block; margin: 0; padding-top: 0; text-align: right; }
   .timeline-date span { display: block; }
   .timeline-date span::after { content: none; }
-  .timeline-employer-logo { margin-top: 10px; }
+  .timeline-logo-link { width: fit-content; margin: 10px 0 0 auto; }
+  .timeline-logo-link + .timeline-logo-link { margin: 16px 0 0 auto; }
   .timeline-employer-logo-philips { width: 52px; height: 66px; }
   .timeline-employer-logo-carestack { width: 88px; }
-  .timeline-education-logo { width: 52px; height: 56px; }
-  .timeline-college-logo { width: 52px; height: 56px; margin: 20px 0 0 auto; }
+  .timeline-education-logo { width: 62px; height: 62px; padding: 5px; object-position: center; }
+  .timeline-college-logo { width: 62px; height: 62px; margin: 16px 0 0 auto; object-position: center; }
   .timeline-marker { grid-column: 2; grid-row: 1; }
   .timeline-content { grid-column: 3; grid-row: 1; }
   .timeline-marker::after { bottom: -49px; }

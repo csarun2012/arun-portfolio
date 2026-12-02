@@ -207,86 +207,56 @@ if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
   revealItems.forEach((element) => revealObserver.observe(element));
 }
 
-// One-time Experience timeline progress. Geometry is measured from the actual
-// timeline nodes so the effect stays aligned across mobile and desktop layouts.
+// Keep the Experience timeline aligned with the markers as the page scrolls.
 const experienceTimeline = document.querySelector('#experience .timeline');
 
 if (experienceTimeline) {
-  const timelineItems = [...experienceTimeline.querySelectorAll('.timeline-item')];
-  const timelineNodes = timelineItems
-    .map((item) => item.querySelector('.timeline-marker i'))
-    .filter(Boolean);
-  const timelineProgress = experienceTimeline.querySelector('.timeline-progress');
+  const timelineEntries = [...experienceTimeline.querySelectorAll('.timeline-item')]
+    .map((item) => ({ item, node: item.querySelector('.timeline-marker i') }))
+    .filter(({ node }) => node);
 
-  const getTimelineOffset = (element) => {
-    let top = 0;
-    let left = 0;
-    let current = element;
+  if (experienceTimeline.querySelector('.timeline-progress') && timelineEntries.length >= 2) {
+    let timelineFrame = 0;
+    const updateTimeline = () => {
+      timelineFrame = 0;
+      const timelineBounds = experienceTimeline.getBoundingClientRect();
+      const nodeBounds = timelineEntries.map(({ node }) => node.getBoundingClientRect());
+      const firstNode = nodeBounds[0];
+      const lastNode = nodeBounds[nodeBounds.length - 1];
+      const start = firstNode.top + firstNode.height / 2;
+      const end = lastNode.top + lastNode.height / 2;
+      const length = Math.max(end - start, 0);
+      const readingLine = window.innerHeight * 0.6;
+      const progress = length ? Math.max(0, Math.min(1, (readingLine - start) / length)) : 0;
 
-    while (current && current !== experienceTimeline) {
-      top += current.offsetTop;
-      left += current.offsetLeft;
-      current = current.offsetParent;
+      experienceTimeline.style.setProperty('--timeline-progress-top', `${start - timelineBounds.top}px`);
+      experienceTimeline.style.setProperty('--timeline-progress-left', `${firstNode.left + firstNode.width / 2 - timelineBounds.left}px`);
+      experienceTimeline.style.setProperty('--timeline-progress-height', `${length}px`);
+      experienceTimeline.style.setProperty('--timeline-progress-value', String(progress));
+
+      timelineEntries.forEach(({ item }, index) => {
+        const bounds = nodeBounds[index];
+        const reached = !reducedMotionQuery.matches && bounds.top + bounds.height / 2 <= readingLine;
+        item.classList.toggle('is-timeline-active', reached);
+      });
+    };
+
+    const requestTimelineUpdate = () => {
+      if (!timelineFrame) timelineFrame = window.requestAnimationFrame(updateTimeline);
+    };
+
+    window.addEventListener('scroll', requestTimelineUpdate, { passive: true });
+    window.addEventListener('resize', requestTimelineUpdate);
+    window.addEventListener('load', requestTimelineUpdate);
+    experienceTimeline.addEventListener('toggle', requestTimelineUpdate, true);
+    reducedMotionQuery.addEventListener?.('change', requestTimelineUpdate);
+
+    if ('ResizeObserver' in window) {
+      const timelineResizeObserver = new ResizeObserver(requestTimelineUpdate);
+      timelineResizeObserver.observe(experienceTimeline);
     }
 
-    return { top, left };
-  };
-
-  const updateTimelineGeometry = () => {
-    if (!timelineProgress || timelineNodes.length < 2) return;
-    const firstNode = timelineNodes[0];
-    const lastNode = timelineNodes[timelineNodes.length - 1];
-    const firstOffset = getTimelineOffset(firstNode);
-    const lastOffset = getTimelineOffset(lastNode);
-    const startTop = firstOffset.top + firstNode.offsetHeight / 2;
-    const endTop = lastOffset.top + lastNode.offsetHeight / 2;
-    const lineLeft = firstOffset.left + firstNode.offsetWidth / 2;
-
-    experienceTimeline.style.setProperty('--timeline-progress-top', `${Math.round(startTop)}px`);
-    experienceTimeline.style.setProperty('--timeline-progress-left', `${Math.round(lineLeft)}px`);
-    experienceTimeline.style.setProperty('--timeline-progress-height', `${Math.max(Math.round(endTop - startTop), 0)}px`);
-  };
-
-  let timelineGeometryFrame = 0;
-  const requestTimelineGeometry = () => {
-    if (timelineGeometryFrame) return;
-    timelineGeometryFrame = window.requestAnimationFrame(() => {
-      updateTimelineGeometry();
-      timelineGeometryFrame = 0;
-    });
-  };
-
-  requestTimelineGeometry();
-  window.addEventListener('load', requestTimelineGeometry);
-  window.addEventListener('resize', requestTimelineGeometry);
-
-  if ('ResizeObserver' in window) {
-    const timelineResizeObserver = new ResizeObserver(requestTimelineGeometry);
-    timelineResizeObserver.observe(experienceTimeline);
-  }
-
-  if (!reducedMotionQuery.matches && 'IntersectionObserver' in window && timelineItems.length) {
-    let maximumProgress = 0;
-    const timelineObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        const activeIndex = timelineItems.indexOf(entry.target);
-        if (activeIndex < 0) return;
-
-        timelineItems.slice(0, activeIndex + 1).forEach((item) => {
-          item.classList.add('is-timeline-active');
-        });
-
-        const progress = timelineItems.length > 1
-          ? Math.max(.04, activeIndex / (timelineItems.length - 1))
-          : 1;
-        maximumProgress = Math.max(maximumProgress, progress);
-        experienceTimeline.style.setProperty('--timeline-progress-value', String(maximumProgress));
-        observer.unobserve(entry.target);
-      });
-    }, { threshold: 0.28, rootMargin: '0px 0px -16% 0px' });
-
-    timelineItems.forEach((item) => timelineObserver.observe(item));
+    requestTimelineUpdate();
   }
 }
 
