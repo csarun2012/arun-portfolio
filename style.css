@@ -1036,12 +1036,28 @@ main { padding-top: 64px; }
 .job-identity { min-width: 0; }
 .company-role-line { min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 7px 14px; }
 .company { flex: 0 0 auto; margin: 0; color: #72aaff; font-size: 11px; font-weight: 750; letter-spacing: .075em; line-height: 1.35; text-transform: uppercase; }
-.company-mark { min-height: 22px; display: inline-flex; align-items: center; font-size: 12px; line-height: 1; transition: opacity var(--motion-enter) var(--motion-ease), transform var(--motion-enter) var(--motion-ease); }
-.company-mark-ibm { color: #5aa7ff; font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: .12em; }
-.company-mark-philips { color: #64b6ee; }
-.company-mark-carestack { color: #73c9a2; }
+.company-mark { display: block; margin: 0; color: #9cc9ff; font-size: 17px; font-weight: 700; letter-spacing: .02em; line-height: 1.25; text-transform: uppercase; transition: opacity var(--motion-enter) var(--motion-ease), transform var(--motion-enter) var(--motion-ease); }
+.company-mark + h3 { padding-left: 14px; border-left: 1px solid #536176; }
+.timeline-employer-logo {
+  display: block;
+  width: 54px;
+  height: 24px;
+  max-width: 100%;
+  margin-inline-start: auto;
+  object-fit: contain;
+  object-position: right center;
+}
+.timeline-employer-logo-philips { width: 38px; height: 48px; }
+.timeline-employer-logo-carestack {
+  width: 120px;
+  height: auto;
+  border-radius: 4px;
+}
+.timeline-education-logo { width: 40px; height: 44px; filter: brightness(0) invert(1); }
+.timeline-college-logo { width: 54px; height: 44px; margin-left: 6px; }
 .education-item .company { color: #a992ff; }
 .job-heading h3 { min-width: 0; margin: 0; color: #f2f4f8; font-size: 19px; line-height: 1.18; letter-spacing: -.032em; overflow-wrap: break-word; }
+.job-heading .company-mark + h3 { letter-spacing: -.015em; }
 .job-location { display: block; margin-top: 5px; color: #838e9e; font-size: 10px; }
 .duration-badge { min-height: 28px; display: inline-flex; align-items: center; justify-content: center; padding: 5px 9px; color: #b2bcc9; background: rgba(255, 255, 255, .035); border: 1px solid rgba(255, 255, 255, .07); border-radius: 8px; font-size: 10px; font-weight: 650; line-height: 1; white-space: nowrap; }
 .duration-badge.current { color: #74b6ff; background: rgba(37, 137, 255, .08); border-color: rgba(60, 145, 255, .16); }
@@ -1083,11 +1099,25 @@ main { padding-top: 64px; }
   .job-highlights span:hover { color: #dce7f5; border-color: rgba(93, 153, 244, .34); background: rgba(37, 137, 255, .055); transform: translateY(-1px); }
 }
 
+@media (max-width: 599px) {
+  .timeline-date:has(.timeline-employer-logo) { min-height: 33px; }
+  .timeline-date:has(.timeline-employer-logo) + .timeline-marker i { margin-top: 11px; }
+  .timeline-date:has(.timeline-employer-logo-philips) { min-height: 48px; }
+  .timeline-date:has(.timeline-employer-logo-philips) + .timeline-marker i { margin-top: 19px; }
+  .timeline-date:has(.timeline-education-logo) { min-height: 44px; }
+  .timeline-date:has(.timeline-education-logo) + .timeline-marker i { margin-top: 17px; }
+}
+
 @media (min-width: 600px) {
-  .timeline-item { grid-template-columns: 64px 18px minmax(0, 1fr); grid-template-rows: auto; column-gap: 12px; padding-bottom: 48px; }
+  .timeline-item { grid-template-columns: 76px 18px minmax(0, 1fr); grid-template-rows: auto; column-gap: 12px; padding-bottom: 48px; }
   .timeline-date { grid-column: 1; grid-row: 1; display: block; margin: 0; padding-top: 0; text-align: right; }
   .timeline-date span { display: block; }
   .timeline-date span::after { content: none; }
+  .timeline-employer-logo { margin-top: 10px; }
+  .timeline-employer-logo-philips { width: 52px; height: 66px; }
+  .timeline-employer-logo-carestack { width: 88px; }
+  .timeline-education-logo { width: 52px; height: 56px; }
+  .timeline-college-logo { width: 52px; height: 56px; margin: 20px 0 0 auto; }
   .timeline-marker { grid-column: 2; grid-row: 1; }
   .timeline-content { grid-column: 3; grid-row: 1; }
   .timeline-marker::after { bottom: -49px; }
@@ -1100,18 +1130,14 @@ main { padding-top: 64px; }
   .experience-summary-panel { margin-top: 26px; }
   .experience-stat { grid-template-columns: 34px minmax(0, 1fr); gap: 11px; padding-inline: 14px; }
   .experience-stat-icon { width: 32px; height: 32px; font-size: 16px; }
-  .company-mark { font-size: 13px; }
-  .company-mark-ibm { font-size: 14px; }
   .job-heading h3 { font-size: 20px; }
 }
 
 @media (min-width: 1100px) {
   .experience-section { grid-template-columns: minmax(300px, .68fr) minmax(0, 1.32fr); gap: clamp(64px, 7vw, 100px); }
-  .timeline-item { grid-template-columns: 76px 28px minmax(0, 1fr); column-gap: 16px; }
+  .timeline-item { grid-template-columns: 88px 28px minmax(0, 1fr); column-gap: 16px; }
   .timeline-date { font-size: 10px; }
   .experience-intro-copy { font-size: 15px; }
-  .company-mark { font-size: 14px; }
-  .company-mark-ibm { font-size: 18px; }
   .job-heading h3 { font-size: 20px; }
 }
 
