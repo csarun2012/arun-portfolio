@@ -157,82 +157,89 @@
     </header>
 
     <main id="main">
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="shell hero-layout">
-          <div class="hero-copy">
-            <p class="hero-name">Arun C S</p>
-            <p class="eyebrow"><span></span> Staff Software Engineer</p>
-            <h1 id="hero-title">
-              <span class="hero-line">Building systems that&nbsp;scale.</span>
-              <span class="hero-line"><em>Engineering what’s&nbsp;next.</em></span>
-            </h1>
-            <p class="hero-lead">
-              I design scalable backend platforms, architect enterprise integrations, and build AI-powered solutions. I lead engineering initiatives that turn complex challenges into reliable, real-world systems.
-            </p>
-            <div class="hero-credentials" aria-label="Featured credentials">
-              <a class="hero-certification hero-certification-ibm" href="#ibm-certification"><i class="ph ph-seal-check" aria-hidden="true"></i><span>IBM Level 3 Expert<small class="hero-certification-subtitle">Subject Matter Expert</small></span><span aria-hidden="true">↗</span></a>
-              <a class="hero-certification" href="#claude-certification"><i class="ph ph-seal-check" aria-hidden="true"></i><span>Claude Certified Architect<small class="hero-certification-subtitle">Foundations</small></span><span aria-hidden="true">↗</span></a>
+      <div class="hero-scene">
+        <canvas class="hero-particles" aria-hidden="true"></canvas>
+        <section class="hero" aria-labelledby="hero-title">
+          <button class="hero-motion-toggle" type="button" hidden>
+            <i class="ph ph-pause" aria-hidden="true"></i>
+            <span>Pause motion</span>
+          </button>
+          <div class="shell hero-layout">
+            <div class="hero-copy">
+              <p class="hero-name">Arun C S</p>
+              <p class="eyebrow"><span></span> Staff Software Engineer</p>
+              <h1 id="hero-title">
+                <span class="hero-line">Building systems that&nbsp;scale.</span>
+                <span class="hero-line"><em>Engineering what’s&nbsp;next.</em></span>
+              </h1>
+              <p class="hero-lead">
+                I design scalable backend platforms, architect enterprise integrations, and build AI-powered solutions. I lead engineering initiatives that turn complex challenges into reliable, real-world systems.
+              </p>
+              <div class="hero-credentials" aria-label="Featured credentials">
+                <a class="hero-certification hero-certification-ibm" href="#ibm-certification"><i class="ph ph-seal-check" aria-hidden="true"></i><span>IBM Level 3 Expert<small class="hero-certification-subtitle">Subject Matter Expert</small></span><span aria-hidden="true">↗</span></a>
+                <a class="hero-certification" href="#claude-certification"><i class="ph ph-seal-check" aria-hidden="true"></i><span>Claude Certified Architect<small class="hero-certification-subtitle">Foundations</small></span><span aria-hidden="true">↗</span></a>
+              </div>
+              <div class="hero-actions">
+                <a class="button button-primary" href="#selected-work">
+                  View Selected Work <span aria-hidden="true">↘</span>
+                </a>
+                <button class="button button-secondary" type="button" data-resume-request>
+                  Request Resume <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+              <p class="mobility-line">Bengaluru, India</p>
+              <div class="profile-links" aria-label="Professional profiles">
+                <a href="https://www.linkedin.com/in/arun-c-s/" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a>
+                <a href="https://github.com/csarun2012" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
+              </div>
+              <a class="hero-work-cue" href="#selected-work">Scroll to explore <span aria-hidden="true">↓</span></a>
             </div>
-            <div class="hero-actions">
-              <a class="button button-primary" href="#selected-work">
-                View Selected Work <span aria-hidden="true">↘</span>
-              </a>
-              <button class="button button-secondary" type="button" data-resume-request>
-                Request Resume <span aria-hidden="true">↗</span>
-              </button>
-            </div>
-            <p class="mobility-line">Bengaluru, India</p>
-            <div class="profile-links" aria-label="Professional profiles">
-              <a href="https://www.linkedin.com/in/arun-c-s/" target="_blank" rel="noreferrer">LinkedIn <span>↗</span></a>
-              <a href="https://github.com/csarun2012" target="_blank" rel="noreferrer">GitHub <span>↗</span></a>
-            </div>
-            <a class="hero-work-cue" href="#selected-work">Scroll to explore <span aria-hidden="true">↓</span></a>
-          </div>
 
-          <div class="hero-visual">
-            <svg class="hero-frame-outline" viewBox="0 0 500 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-              <defs>
-                <clipPath id="hero-portrait-clip" clipPathUnits="objectBoundingBox"><path d="M .215 .002 L .9 .002 Q .998 .002 .998 .095 L .998 .9 Q .998 .998 .9 .998 L .1 .998 Q -.005 .998 .006 .9 L .11 .1 Q .12 .002 .215 .002 Z" /></clipPath>
-                <clipPath id="hero-foreground-clip" clipPathUnits="objectBoundingBox"><path d="M .11 -.2 L .998 -.2 L .998 .9 Q .998 .998 .9 .998 L .1 .998 Q -.005 .998 .006 .9 L .11 .1 Z" /></clipPath>
-                <linearGradient id="hero-outline-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17334c" stop-opacity=".55" /><stop offset=".5" stop-color="#208fff" stop-opacity=".75" /><stop offset="1" stop-color="#4674a0" stop-opacity=".42" /></linearGradient>
-              </defs>
-              <path d="M 107.5 1 L 450 1 Q 499 1 499 53 L 499 504 Q 499 559 450 559 L 50 559 Q -2.5 559 3 504 L 55 56 Q 60 1 107.5 1 Z" fill="none" stroke="url(#hero-outline-gradient)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
-            </svg>
-            <div class="hero-portrait-crop">
-              <img class="hero-portrait" src="assets/hero-portrait-edited.webp" alt="Arun C S outdoors" width="1086" height="1448" fetchpriority="high" decoding="async">
+            <div class="hero-visual">
+              <svg class="hero-frame-outline" viewBox="0 0 500 560" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                <defs>
+                  <clipPath id="hero-portrait-clip" clipPathUnits="objectBoundingBox"><path d="M .215 .002 L .9 .002 Q .998 .002 .998 .095 L .998 .9 Q .998 .998 .9 .998 L .1 .998 Q -.005 .998 .006 .9 L .11 .1 Q .12 .002 .215 .002 Z" /></clipPath>
+                  <clipPath id="hero-foreground-clip" clipPathUnits="objectBoundingBox"><path d="M .11 -.2 L .998 -.2 L .998 .9 Q .998 .998 .9 .998 L .1 .998 Q -.005 .998 .006 .9 L .11 .1 Z" /></clipPath>
+                  <linearGradient id="hero-outline-gradient" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#17334c" stop-opacity=".55" /><stop offset=".5" stop-color="#208fff" stop-opacity=".75" /><stop offset="1" stop-color="#4674a0" stop-opacity=".42" /></linearGradient>
+                </defs>
+                <path d="M 107.5 1 L 450 1 Q 499 1 499 53 L 499 504 Q 499 559 450 559 L 50 559 Q -2.5 559 3 504 L 55 56 Q 60 1 107.5 1 Z" fill="none" stroke="url(#hero-outline-gradient)" stroke-width="1.25" vector-effect="non-scaling-stroke" />
+              </svg>
+              <div class="hero-portrait-crop">
+                <img class="hero-portrait" src="assets/hero-portrait-edited.webp" alt="Arun C S outdoors" width="1086" height="1448" fetchpriority="high" decoding="async">
+              </div>
+              <div class="hero-portrait-foreground" aria-hidden="true">
+                <img class="hero-portrait" src="assets/portrait-foreground.webp" alt="" width="1086" height="1448" fetchpriority="high" decoding="async">
+              </div>
             </div>
-            <div class="hero-portrait-foreground" aria-hidden="true">
-              <img class="hero-portrait" src="assets/portrait-foreground.webp" alt="" width="1086" height="1448" fetchpriority="high" decoding="async">
-            </div>
+            <a class="hero-work-cue hero-work-cue-mobile" href="#selected-work">Scroll to explore <span aria-hidden="true">&#8595;</span></a>
           </div>
-          <a class="hero-work-cue hero-work-cue-mobile" href="#selected-work">Scroll to explore <span aria-hidden="true">&#8595;</span></a>
-        </div>
-      </section>
+        </section>
 
-      <section class="impact-strip" id="impact" aria-label="Career impact">
-        <div class="shell impact-grid">
-          <article>
-            <span class="metric-icon" aria-hidden="true"><i class="ph ph-rocket-launch"></i></span>
-            <strong>8+</strong>
-            <p>Years of experience</p>
-          </article>
-          <article>
-            <span class="metric-icon violet" aria-hidden="true"><i class="ph ph-trend-up"></i></span>
-            <strong>25%</strong>
-            <p>Contributed to product sales growth</p>
-          </article>
-          <article>
-            <span class="metric-icon violet" aria-hidden="true"><i class="ph ph-lightning"></i></span>
-            <strong>60%</strong>
-            <p>Estimated reduction in investigation effort</p>
-          </article>
-          <article>
-            <span class="metric-icon violet" aria-hidden="true"><i class="ph ph-database"></i></span>
-            <strong>1B+</strong>
-            <p>Log lines analyzed</p>
-          </article>
-        </div>
-      </section>
+        <section class="impact-strip" id="impact" aria-label="Career impact">
+          <div class="shell impact-grid">
+            <article>
+              <span class="metric-icon" aria-hidden="true"><i class="ph ph-rocket-launch"></i></span>
+              <strong>8+</strong>
+              <p>Years of experience</p>
+            </article>
+            <article>
+              <span class="metric-icon violet" aria-hidden="true"><i class="ph ph-trend-up"></i></span>
+              <strong>25%</strong>
+              <p>Contributed to product sales growth</p>
+            </article>
+            <article>
+              <span class="metric-icon violet" aria-hidden="true"><i class="ph ph-lightning"></i></span>
+              <strong>60%</strong>
+              <p>Estimated reduction in investigation effort</p>
+            </article>
+            <article>
+              <span class="metric-icon violet" aria-hidden="true"><i class="ph ph-database"></i></span>
+              <strong>1B+</strong>
+              <p>Log lines analyzed</p>
+            </article>
+          </div>
+        </section>
+      </div>
 
       <section class="selected-work" id="selected-work" aria-labelledby="selected-work-title">
         <div class="shell">

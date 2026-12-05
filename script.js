@@ -927,3 +927,32 @@ if (heroSpotlight && heroSection) {
     heroSection.classList.add('hero-interactions-ready');
   }
 }
+
+const heroScene = heroSection?.closest('.hero-scene');
+const heroParticles = heroScene?.querySelector('.hero-particles');
+if (heroParticles && heroSpotlight && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
+  let heroNearby = false;
+  let portraitsReady = false;
+  const staticHero = window.matchMedia('print, (prefers-reduced-motion: reduce), (forced-colors: active)');
+  const loadHeroParticles = () => {
+    if (!heroNearby || !portraitsReady || staticHero.matches || document.hidden) return;
+    observer.disconnect();
+    staticHero.removeEventListener('change', loadHeroParticles);
+    document.removeEventListener('visibilitychange', loadHeroParticles);
+    import('./assets/hero-particles.js')
+      .then(({ initHeroParticles }) => initHeroParticles(heroParticles, heroScene, staticHero))
+      .catch(() => { heroParticles.hidden = true; });
+  };
+  const observer = new IntersectionObserver(([entry]) => {
+    heroNearby = entry.isIntersecting;
+    loadHeroParticles();
+  }, { rootMargin: '120px 0px' });
+  observer.observe(heroScene);
+  staticHero.addEventListener('change', loadHeroParticles);
+  document.addEventListener('visibilitychange', loadHeroParticles);
+  Promise.all(Array.from(heroSpotlight.querySelectorAll('img'), image => image.decode().catch(() => {})))
+    .then(() => {
+      portraitsReady = true;
+      loadHeroParticles();
+    });
+}

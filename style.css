@@ -2786,6 +2786,55 @@ body.resume-dialog-open { overflow: hidden; }
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1756 160' preserveAspectRatio='none'%3E%3Cpath d='M0 120 C200 55 305 150 540 150 S820 45 1000 55 S1280 155 1450 115 S1660 40 1756 25 V160 H0 Z' fill='%2307182e' fill-opacity='.55' stroke='%23173c65' stroke-opacity='.35' stroke-width='1'/%3E%3C/svg%3E") bottom / 100% 100% no-repeat;
 }
 .hero::after { display: none; }
+.hero-scene {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+}
+.hero-scene #impact { scroll-margin-top: 66px; }
+.hero-particles {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero-motion-toggle {
+  position: absolute;
+  z-index: 4;
+  inset: 4px max(8px, 2vw) auto auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-inline: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #a7bed9;
+  cursor: pointer;
+  font-size: 12px;
+}
+.hero-motion-toggle i { color: #72bfff; }
+.hero-motion-toggle:hover { color: #e8f2ff; }
+.hero-motion-toggle:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.hero-motion-toggle[hidden] { display: none; }
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .hero-scene.has-particles {
+    background: radial-gradient(ellipse at 76% 42%, #0a1e34 0%, transparent 55%), #050b12;
+  }
+  .hero-scene.has-particles .hero { background: transparent; }
+  .hero-scene.has-particles .hero::before { opacity: .28; }
+  .hero-scene.has-particles .impact-strip {
+    background: linear-gradient(to bottom, rgba(12, 24, 40, .46), rgba(11, 20, 34, .72));
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), print {
+  .hero-particles { visibility: hidden; }
+  .hero-motion-toggle { display: none; }
+}
 .hero .hero-layout {
   min-height: auto;
   grid-template-columns: minmax(0, 1.8fr) minmax(0, .9fr);
