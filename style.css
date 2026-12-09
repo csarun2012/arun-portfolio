@@ -2588,7 +2588,7 @@ body.resume-dialog-open { overflow: hidden; }
 .selected-work-heading h2 { font-size: clamp(28px, 3.5vw, 42px); line-height: 1.15; }
 .selected-work-heading > p:not(.eyebrow) { margin: 14px 0 0; color: #a6b2c2; font-size: 16px; }
 .selected-work-grid { gap: 24px; }
-.selected-work .work-preview { display: flex; flex-direction: column; gap: 26px; min-width: 0; padding: 24px; border-color: rgba(81, 151, 230, .32); border-radius: 18px; background: linear-gradient(145deg, #0b1521, #080e16); transition: transform 240ms var(--motion-ease), border-color 240ms var(--motion-ease), box-shadow 240ms var(--motion-ease); }
+.selected-work .work-preview { display: flex; flex-direction: column; gap: 26px; min-width: 0; padding: 24px; border-color: rgba(81, 151, 230, .32); border-radius: 18px; background: linear-gradient(145deg, #0b1521, #080e16); transition: border-color 240ms var(--motion-ease); }
 .work-preview-copy { display: flex; flex-direction: column; flex: 1; }
 .work-preview-category { display: block; margin-bottom: 12px; color: #60b1ff; font-size: 10px; font-weight: 650; text-transform: uppercase; letter-spacing: .14em; }
 .selected-work .work-preview h3 { display: block; font-size: clamp(23px, 2.3vw, 29px); }
@@ -2605,13 +2605,38 @@ body.resume-dialog-open { overflow: hidden; }
 .work-node-icon { display: grid; place-items: center; height: 82px; border: 1px solid rgba(107,177,255,.45); border-radius: 12px; color: #90caff; background: rgba(17,44,74,.18); }
 .work-node-icon i { font-size: 36px; }
 .work-node small { color: #b9c9dd; font-size: 12px; line-height: 1.45; }
-.work-connector { color: #439fff; font-size: 26px; text-align: center; transition: color 240ms var(--motion-ease), text-shadow 240ms var(--motion-ease); }
+.work-connector { position: relative; color: #439fff; font-size: 26px; text-align: center; }
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .work-architecture.is-signalling .work-connector::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    top: calc(50% - 3px);
+    left: -50%;
+    width: 100%;
+    height: 6px;
+    opacity: 0;
+    background: radial-gradient(circle, #b8e2ff 1.4px, #67b5ff 2.2px, transparent 3px) center / 6px 6px no-repeat;
+    animation: workSignalTravel 400ms ease-in-out;
+  }
+  .is-signalling .work-connector ~ .work-connector::after { animation-delay: 600ms; }
+  .is-signalling .work-node:nth-child(3) .work-node-icon i {
+    animation: workSignalArrival 340ms ease-in-out 330ms;
+  }
+}
+@keyframes workSignalTravel {
+  0% { opacity: 0; transform: translateX(0); }
+  20%, 80% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(100%); }
+}
+@keyframes workSignalArrival {
+  50% { color: #c7e8ff; }
+}
 .selected-work-all { display: table; margin: 24px auto 0; padding: 12px 8px; color: #a2caff; font-size: 13px; }
 .selected-work a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 4px; }
 .work-preview:focus-within { border-color: rgba(91,170,255,.7); }
 @media (hover: hover) and (pointer: fine) {
-  .selected-work .work-preview:hover { transform: translateY(-4px); border-color: rgba(91,170,255,.7); box-shadow: 0 16px 36px rgba(0,0,0,.22); }
-  .work-preview:hover .work-connector { color: #9cdbff; text-shadow: 0 0 12px rgba(37,137,255,.65); }
+  .selected-work .work-preview:hover { border-color: rgba(91,170,255,.7); }
   .work-preview-copy > a:hover span { transform: translate(2px, -2px); }
 }
 @media (max-width: 800px) {
@@ -2637,8 +2662,8 @@ body.resume-dialog-open { overflow: hidden; }
   .work-connector { font-size: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .selected-work .work-preview, .work-connector, .work-preview-copy > a span { transition: none; }
-  .selected-work .work-preview:hover, .work-preview-copy > a:hover span { transform: none; }
+  .selected-work .work-preview, .work-preview-copy > a span { transition: none; }
+  .work-preview-copy > a:hover span { transform: none; }
 }
 
 /* A stationary portrait with a gently responsive halo. */

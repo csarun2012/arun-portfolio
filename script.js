@@ -207,6 +207,50 @@ if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
   revealItems.forEach((element) => revealObserver.observe(element));
 }
 
+// Follow a single request through each Selected Work diagram.
+const workDiagrams = [...document.querySelectorAll('.work-preview .work-architecture')];
+if (workDiagrams.length) {
+  const motionAllowed = window.matchMedia('screen and (prefers-reduced-motion: no-preference) and (forced-colors: none)');
+  const fineHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const seenOnTouch = new Set();
+  const playSignal = diagram => {
+    if (motionAllowed.matches) diagram.classList.add('is-signalling');
+  };
+
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (entry.intersectionRatio < 0.6 || fineHover.matches || !motionAllowed.matches) continue;
+      playSignal(entry.target);
+      seenOnTouch.add(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.6 }) : null;
+
+  for (const diagram of workDiagrams) {
+    const card = diagram.closest('.work-preview');
+    card.addEventListener('pointerenter', event => {
+      if (fineHover.matches && event.pointerType === 'mouse') playSignal(diagram);
+    });
+    card.addEventListener('focusin', event => {
+      if (event.target.matches('a:focus-visible')) playSignal(diagram);
+    });
+    diagram.querySelector('.work-connector:last-of-type')?.addEventListener('animationend', event => {
+      if (event.animationName === 'workSignalTravel') diagram.classList.remove('is-signalling');
+    });
+  }
+
+  const updateSignalMode = () => {
+    observer?.disconnect();
+    for (const diagram of workDiagrams) {
+      diagram.classList.remove('is-signalling');
+      if (motionAllowed.matches && !fineHover.matches && !seenOnTouch.has(diagram)) observer?.observe(diagram);
+    }
+  };
+  motionAllowed.addEventListener('change', updateSignalMode);
+  fineHover.addEventListener('change', updateSignalMode);
+  updateSignalMode();
+}
+
 // Keep the Experience timeline aligned with the markers as the page scrolls.
 const experienceTimeline = document.querySelector('#experience .timeline');
 
