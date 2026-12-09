@@ -18,11 +18,17 @@ const vertexSource = `
   uniform float uProgress;
   uniform float uTime;
   uniform float uPixelRatio;
-  uniform vec4 uCopy;
+  uniform vec4 uHeadline;
+  uniform vec4 uLead;
   uniform vec3 uPointer; // Canvas pixel position and eased interaction strength.
   uniform vec2 uRotation;
   varying float vOpacity;
   varying float vLight;
+
+  float distanceFromText(vec2 position, vec4 bounds) {
+    vec2 outside = max(bounds.xy - position, position - bounds.zw);
+    return length(max(outside, 0.0)) + min(max(outside.x, outside.y), 0.0);
+  }
 
   void main() {
     const float tau = 6.2831853;
@@ -34,7 +40,6 @@ const vertexSource = `
     // Release grains in small groups. Each follows the same route on reverse scroll.
     float releaseStart = 0.58 + 0.16 * grain;
     float dispersion = smoothstep(releaseStart, releaseStart + 0.22, uProgress);
-    float fade = 1.0 - smoothstep(0.86 + grain * 0.05, 1.0, uProgress);
 
     vec2 position = vec2(0.0);
     float illumination = 0.0;
@@ -55,7 +60,7 @@ const vertexSource = `
       position.y += (grain - 0.5) * (2.5 + 2.0 * sin(u * tau + t * 0.31));
     }
 
-    if (gather > 0.0) {
+    if (gather > 0.0 && dispersion < 1.0) {
       float sinLat = 2.0 * v - 1.0;
       float cosLat = sqrt(max(0.0, 1.0 - sinLat * sinLat));
       float lat = asin(sinLat);
@@ -78,7 +83,10 @@ const vertexSource = `
       mat2 tilt = mat2(0.94, 0.342, -0.342, 0.94);
       normal.yz = tilt * normal.yz;
       shell.yz = tilt * shell.yz;
-      shell.xy = mat2(0.97, -0.243, 0.243, 0.97) * shell.xy;
+      float roll = -0.245 + 0.032 * sin(t * 0.19) + 0.015 * sin(t * 0.37);
+      mat2 rollRotation = mat2(cos(roll), sin(roll), -sin(roll), cos(roll));
+      shell.xy = rollRotation * shell.xy;
+      normal.xy = rollRotation * normal.xy;
       // Rotate in 3D before projection, including the surface normal for coherent light.
       float yawCos = cos(uRotation.x);
       float yawSin = sin(uRotation.x);
@@ -98,19 +106,22 @@ const vertexSource = `
         * mix(0.44, 1.0, smoothstep(-0.65, 0.30, shell.z));
       illumination = mix(illumination, shellLight, gather);
 
-      if (dispersion > 0.0) {
-        // Curved trajectories spread into the full depth of the stats band.
-        // Staggering departure preserves the sphere while its outer grains peel away.
-        vec2 destination = uBand.xy + uBand.zw * vec2(
-          0.03 + 0.94 * fract(u * 7.0 + v * 3.0),
-          0.12 + 0.76 * fract(v * 11.0 + grain * 5.0));
-        vec2 bend = vec2(sin(tau * u) * radius * 0.38,
-          -radius * (0.12 + 0.20 * grain));
-        destination += vec2(sin(t * 0.31 + tau * v) * 5.0,
-          cos(t * 0.19 + tau * u) * 3.0);
-        position = mix(position, destination, dispersion)
-          + sin(dispersion * 3.14159) * bend;
-      }
+    }
+
+    if (dispersion > 0.0) {
+      // Descend first, then fan out sideways inside the strip. Each grain keeps
+      // its destination on reverse scroll and drifts there while the band is visible.
+      float across = fract(u + v * 0.37);
+      float layer = fract(v + grain * 0.23);
+      float current = sin(tau * (across + 0.42 * layer) + t * 0.19);
+      vec2 destination = uBand.xy + uBand.zw * vec2(
+        0.02 + 0.96 * across, 0.14 + 0.72 * layer + 0.06 * current);
+      destination.x += 4.0 * sin(tau * layer + t * 0.31);
+      float remaining = 1.0 - dispersion;
+      position = mix(position, destination,
+        vec2(dispersion * dispersion, 1.0 - remaining * remaining));
+      position.x += remaining * dispersion * radius * 0.55 * sin(tau * v);
+      illumination = mix(illumination, 0.30 + 0.12 * current, dispersion);
     }
 
     // A compact falloff gently parts nearby grains and relaxes as the pointer leaves.
@@ -118,12 +129,12 @@ const vertexSource = `
     float distanceToPointer = length(away);
     float reach = mix(115.0, min(95.0, radius * 0.85), gather);
     float influence = 1.0 - smoothstep(0.0, reach, distanceToPointer);
-    position += away / max(distanceToPointer, 1.0) * influence * influence
+    position += away / sqrt(dot(away, away) + 100.0) * influence * influence
       * uPointer.z * mix(14.0, 5.0, gather) * (1.0 - dispersion);
 
     // Feather the light behind the actual copy bounds, including on mobile.
-    vec2 outside = max(uCopy.xy - position, position - uCopy.zw);
-    float readability = mix(0.46, 1.0, smoothstep(-12.0, 65.0, max(outside.x, outside.y)));
+    float copyDistance = min(distanceFromText(position, uHeadline), distanceFromText(position, uLead));
+    float readability = mix(0.23, 1.0, smoothstep(-3.0, 54.0, copyDistance));
     vec2 fromControls = max(uControls.xy - position, position - uControls.zw);
     float clearance = smoothstep(3.0, 25.0, max(fromControls.x, fromControls.y));
     float metricClearance = 1.0;
@@ -134,7 +145,7 @@ const vertexSource = `
     }
     vLight = clamp(illumination + grain * 0.13, 0.0, 1.0);
     vOpacity = (0.14 + illumination * 0.56) * (0.6 + grain * 0.66)
-      * readability * fade * mix(1.48, 1.0, gather) * mix(0.08, 1.0, clearance)
+      * readability * mix(1.48, 1.0, gather) * mix(0.08, 1.0, clearance)
       * mix(1.0, 0.60 * metricClearance, dispersion);
 
     // Slim, slightly larger near-side grains give the folds depth without bloom.
@@ -222,7 +233,8 @@ function createRenderer(gl) {
   const band = location('uBand');
   const metrics = location('uMetrics[0]');
   const footprint = location('uFootprint');
-  const copy = location('uCopy');
+  const headline = location('uHeadline');
+  const lead = location('uLead');
   const pointer = location('uPointer');
   const rotation = location('uRotation');
   let lastLayout;
@@ -238,11 +250,11 @@ function createRenderer(gl) {
       gl.uniform4fv(band, layout.band);
       gl.uniform4fv(metrics, layout.metrics);
       gl.uniform1f(footprint, layout.footprint);
-      gl.uniform4fv(copy, layout.copy);
+      gl.uniform4fv(headline, layout.headline);
+      gl.uniform4fv(lead, layout.lead);
       lastLayout = layout;
     }
     gl.clear(gl.COLOR_BUFFER_BIT);
-    if (scrollProgress >= 1) return;
     gl.uniform1f(progress, scrollProgress);
     gl.uniform1f(time, phase);
     gl.uniform3f(pointer, cursor.x, cursor.y, cursor.strength);
@@ -255,6 +267,8 @@ function createRenderer(gl) {
 export function initHeroParticles(canvas, scene, staticHero) {
   const hero = scene.querySelector('.hero');
   const copy = hero.querySelector('.hero-copy');
+  const titleLines = [...copy.querySelectorAll('.hero-line')];
+  const lead = copy.querySelector('.hero-lead');
   const toggle = hero.querySelector('.hero-motion-toggle');
   const toggleIcon = toggle.querySelector('i');
   const toggleLabel = toggle.querySelector('span');
@@ -323,12 +337,16 @@ export function initHeroParticles(canvas, scene, staticHero) {
       Math.abs(tilt.x - rotationX) > 0.0001 || Math.abs(tilt.y - rotationY) > 0.0001 ||
       (pointerEnabled && (Math.abs(cursor.x - localX) > 0.1 || Math.abs(cursor.y - localY) > 0.1)));
     if (!paused) {
-      const ease = 1 - Math.exp(-elapsed * 9);
-      cursor.x += (localX - cursor.x) * ease;
-      cursor.y += (localY - cursor.y) * ease;
-      cursor.strength += (strengthGoal - cursor.strength) * ease;
-      tilt.x += (rotationX - tilt.x) * ease;
-      tilt.y += (rotationY - tilt.y) * ease;
+      if (pointerEnabled) {
+        const follow = 1 - Math.exp(-elapsed * 14);
+        cursor.x += (localX - cursor.x) * follow;
+        cursor.y += (localY - cursor.y) * follow;
+      }
+      const response = 1 - Math.exp(-elapsed * (pointerEnabled ? 10 : 5));
+      cursor.strength += (strengthGoal - cursor.strength) * response;
+      const rotationEase = 1 - Math.exp(-elapsed * 5);
+      tilt.x += (rotationX - tilt.x) * rotationEase;
+      tilt.y += (rotationY - tilt.y) * rotationEase;
     }
     const moving = displayed !== target || filteredProgress !== target;
     if (displayed === null) {
@@ -344,7 +362,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
         displayed = filteredProgress = target;
       }
     }
-    const drifting = !paused && displayed < 0.98;
+    const drifting = !paused;
     // Require sustained pressure before trimming points. Fade density changes in gradually.
     slowSeconds = clamp(slowSeconds + (elapsed > 0.026 ? elapsed : -elapsed * 2), 0, 1);
     if (slowSeconds >= 0.8) {
@@ -377,7 +395,17 @@ export function initHeroParticles(canvas, scene, staticHero) {
     if (!compact || box.width !== layout?.width) viewportHeight = window.innerHeight;
     const seam = hero.offsetHeight;
     const start = Math.max(0, window.scrollY + box.top - 72);
-    const text = copy.getBoundingClientRect();
+    // Read the ink area on layout changes. Block boxes include the empty space
+    // to the right of the headline, especially on wide desktops.
+    const range = document.createRange();
+    function textBounds(elements) {
+      const boxes = elements.map(element => {
+        range.selectNodeContents(element);
+        return range.getBoundingClientRect();
+      });
+      return [Math.min(...boxes.map(r => r.left)) - box.left, Math.min(...boxes.map(r => r.top)) - box.top,
+        Math.max(...boxes.map(r => r.right)) - box.left, Math.max(...boxes.map(r => r.bottom)) - box.top];
+    }
     const photo = portrait.getBoundingClientRect();
     const rects = protectedControls.map(element => element.getBoundingClientRect());
     const controls = [Math.min(...rects.map(r => r.left)) - box.left, Math.min(...rects.map(r => r.top)) - box.top,
@@ -390,7 +418,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
     const radius = Math.max(12, Math.min(clearSpan * 0.415, seam * 0.205, viewportHeight * 0.22, 190));
     const centerX = compact ? (useSide ? box.width - sideSpace / 2 : box.width * 0.70) : (photoLeft + controls[2]) / 2;
     const centerY = compact && !useSide ? seam - footerSpace / 2 : seam - radius * 1.23 - 12;
-    // Finish the fade before the sticky header can cut off the top of the sphere.
+    // Form the sphere while it still clears the sticky header.
     const sceneTop = window.scrollY + box.top;
     const lastClear = sceneTop + centerY - radius * 1.18 - (header?.offsetHeight || 72) - 6;
     const peak = start + clamp(centerY - viewportHeight * 0.39, seam * 0.30,
@@ -416,7 +444,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
         return [Math.min(number.left, label.left) - box.left, Math.min(number.top, label.top) - box.top,
           Math.max(number.right, label.right) - box.left, Math.max(number.bottom, label.bottom) - box.top];
       }),
-      copy: [text.left - box.left, text.top - box.top, text.right - box.left, text.bottom - box.top],
+      headline: textBounds(titleLines), lead: textBounds([lead]),
     };
     const width = Math.round(box.width * pixelRatio);
     const height = Math.round(box.height * pixelRatio);
@@ -437,10 +465,10 @@ export function initHeroParticles(canvas, scene, staticHero) {
     requestRender();
   }
   scene.addEventListener('pointermove', event => {
-    if (!finePointer.matches || event.pointerType !== 'mouse' || paused) return;
+    if (!layout || !finePointer.matches || event.pointerType !== 'mouse' || paused) return;
     pointerX = event.clientX;
     pointerY = event.clientY;
-    if (!pointerInside) {
+    if (!pointerInside && cursor.strength < 0.01) {
       cursor.x = pointerX - layout.left;
       cursor.y = pointerY + window.scrollY - layout.top;
     }
@@ -468,7 +496,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
     resume();
   });
   const size = new ResizeObserver(measure);
-  for (const element of [scene, hero, copy, portrait, actions, band, ...metrics, ...protectedControls]) size.observe(element);
+  for (const element of [scene, hero, copy, lead, ...titleLines, portrait, actions, band, ...metrics, ...protectedControls]) size.observe(element);
   visibility.observe(scene);
   window.addEventListener('resize', measure, { signal });
   window.addEventListener('scroll', requestRender, { passive: true, signal });
