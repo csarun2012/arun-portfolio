@@ -429,6 +429,26 @@ button { font: inherit; }
 
 .contact-section { position: relative; overflow: hidden; padding-block: 120px; border-top: 1px solid var(--line); background: radial-gradient(circle at 50% 130%, rgba(50, 82, 185, 0.28), transparent 52%), #07090d; text-align: center; }
 .contact-grid { opacity: 0.12; mask-image: radial-gradient(circle, black, transparent 70%); }
+.contact-particles {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: min(56%, 390px);
+  pointer-events: none;
+}
+@media (max-width: 800px) {
+  .contact-particles { height: clamp(96px, 16vw, 128px); }
+}
+@media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .contact-particles.is-settled { animation: contactWaveSettle 2600ms cubic-bezier(.2,.65,.3,1); }
+}
+@keyframes contactWaveSettle {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media print, (forced-colors: active) {
+  .contact-particles { display: none; }
+}
 .contact-content { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; }
 .contact-content .eyebrow { justify-content: center; text-align: center; }
 .contact-section h2 { width: 100%; max-width: 920px; margin: 0; font-size: clamp(52px, 7vw, 92px); line-height: 0.98; letter-spacing: -0.065em; font-weight: 620; }
@@ -2284,6 +2304,29 @@ body.resume-dialog-open { overflow: hidden; }
 #stories .story-card .story-role { margin-top: 18px; }
 #stories .story-details { border-top: 1px solid var(--line); }
 #stories .story-details dl { margin-top: 20px; }
+.migration-flow { margin-bottom: 8px; }
+.migration-flow li { padding-bottom: 17px; }
+.migration-batch {
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+}
+.migration-flow li:nth-child(3) { z-index: 1; }
+.migration-batch > span { width: 4px; height: 4px; border-radius: 50%; background: #80bfff; }
+.migration-batch > span:last-child { background: #bddeff; }
+.migration-caption { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+@media (max-width: 560px) {
+  .migration-flow { grid-template-columns: 1fr; }
+  .migration-flow li { display: flex; align-items: center; gap: 10px; padding: 8px 50px 8px 12px; text-align: left; }
+  .migration-batch { left: auto; right: 12px; bottom: 50%; transform: translateY(50%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #stories article:target { border-color: #5898d5; }
+}
 .experience-points li { font-size: 14px; line-height: 1.75; }
 .job-stack { font-size: 12px; }
 .timeline-date { font-size: 12px; line-height: 1.6; }

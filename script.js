@@ -171,6 +171,27 @@ const revealAnchorDestination = (hash) => {
   });
 };
 
+let storyArrivalObserver;
+let storyHighlight;
+function highlightStoryOnArrival(card) {
+  storyArrivalObserver?.disconnect();
+  storyHighlight?.cancel();
+  if (!card || reducedMotionQuery.matches || !('IntersectionObserver' in window) || !card.animate) return;
+  const observer = new IntersectionObserver(([entry]) => {
+    if (observer !== storyArrivalObserver || !entry.isIntersecting) return;
+    observer.disconnect();
+    if (reducedMotionQuery.matches) return;
+    const borderColor = getComputedStyle(card).borderTopColor;
+    storyHighlight = card.animate([
+      { borderColor },
+      { borderColor: '#5898d5', offset: 0.28 },
+      { borderColor }
+    ], { duration: 1100, easing: 'ease-in-out' });
+  }, { rootMargin: '-70px 0px -8% 0px' });
+  storyArrivalObserver = observer;
+  observer.observe(card.querySelector('h3'));
+}
+
 document.addEventListener('click', (event) => {
   const link = event.target.closest?.('a[href]');
   if (!link || event.defaultPrevented || event.button !== 0
@@ -181,10 +202,44 @@ document.addEventListener('click', (event) => {
       && destination.pathname === window.location.pathname
       && destination.search === window.location.search) {
     revealAnchorDestination(destination.hash);
+    const card = document.getElementById(destination.hash.slice(1));
+    highlightStoryOnArrival(card?.matches('#stories article[id]') ? card : null);
   }
 });
 window.addEventListener('hashchange', () => revealAnchorDestination(window.location.hash));
 revealAnchorDestination(window.location.hash);
+
+const migrationFlow = document.querySelector('.migration-flow');
+if (migrationFlow && migrationFlow.animate) {
+  const details = migrationFlow.closest('details');
+  const grains = [...migrationFlow.querySelectorAll('.migration-batch > span')];
+  let transfers = [];
+  const settle = () => {
+    transfers.forEach(animation => animation.cancel());
+    transfers = [];
+  };
+  details.addEventListener('toggle', () => {
+    settle();
+    if (!details.open || reducedMotionQuery.matches) return;
+    const [source, batch, storage] = [...migrationFlow.children].map(node => node.getBoundingClientRect());
+    // The grains rest at S3. Relative offsets follow the horizontal or stacked diagram.
+    const at = node => `translate(${node.left + node.width / 2 - storage.left - storage.width / 2}px, ${node.bottom - storage.bottom}px)`;
+    transfers = grains.map((grain, index) => {
+      const retry = index === grains.length - 1;
+      return grain.animate([
+        { transform: at(source), offset: 0 },
+        { transform: at(batch), offset: retry ? 0.26 : 0.45 },
+        { transform: at(batch), offset: retry ? 0.71 : 0.58 },
+        { transform: 'translate(0, 0)' }
+      ], { duration: retry ? 2600 : 1450, delay: index * 55, fill: 'backwards', easing: 'ease-in-out' });
+    });
+  });
+  window.addEventListener('resize', settle);
+  reducedMotionQuery.addEventListener('change', () => {
+    settle();
+    storyHighlight?.cancel();
+  });
+}
 
 if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
   revealItems.forEach(revealImmediately);
@@ -929,6 +984,64 @@ document.querySelectorAll('.work-preview-copy > a[href^="#story-"], .skills-link
     if (details) details.open = true;
   });
 });
+
+// A shallow fold of grains frames the contact actions. Rasterize it on entry
+// and resize only. CSS handles the brief settling motion.
+const contactParticles = document.querySelector('.contact-particles');
+if (contactParticles && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
+  let inView = false;
+  let lastSize = '';
+  const paintWave = () => {
+    if (!inView) return;
+    const width = contactParticles.clientWidth;
+    const height = contactParticles.clientHeight;
+    if (!width || !height) return;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1400000 / (width * height)));
+    const size = [width, height, ratio].join('/');
+    if (size === lastSize) return;
+    const ctx = contactParticles.getContext('2d');
+    if (!ctx) return;
+    lastSize = size;
+    contactParticles.width = Math.round(width * ratio);
+    contactParticles.height = Math.round(height * ratio);
+    ctx.scale(ratio, ratio);
+
+    let seed = 2187;
+    const sample = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    const count = Math.min(14500, Math.round(width * 6));
+    const tau = Math.PI * 2;
+    for (let i = 0; i < count; i++) {
+      const u = sample();
+      const v = sample();
+      const grain = sample();
+      const edge = Math.pow(Math.abs(2 * u - 1), 1.65);
+      const fold = tau * (v + 0.8 * u);
+      const center = 0.91 - edge * (0.60 + 0.15 * Math.cos(u * Math.PI));
+      const depth = (v - 0.5) + 0.27 * Math.sin(fold);
+      const y = height * (center + (0.15 + edge * 0.35) * depth + 0.037 * Math.sin(2 * tau * u));
+      const x = width * u + 4 * Math.sin(fold);
+      const diameter = 0.7 + grain * grain * 1.15;
+      ctx.fillStyle = grain > 0.74 ? '#9acdff' : '#508fce';
+      ctx.globalAlpha = (0.16 + 0.34 * grain) * (0.55 + 0.45 * edge);
+      ctx.fillRect(x, y, diameter, diameter);
+    }
+    contactParticles.classList.add('is-settled');
+  };
+  const contactSize = new ResizeObserver(paintWave);
+  const contactVisibility = new IntersectionObserver(([entry]) => {
+    inView = entry.isIntersecting;
+    if (inView) {
+      contactSize.observe(contactParticles);
+      paintWave();
+    } else {
+      contactSize.disconnect();
+    }
+  });
+  contactVisibility.observe(contactParticles);
+}
 
 // Keep the portrait stationary; only the surrounding halo follows a fine pointer.
 const heroSpotlight = document.querySelector('.hero-visual');

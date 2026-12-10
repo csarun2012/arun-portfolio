@@ -576,9 +576,15 @@
               <div class="story-role"><strong>My role</strong><span>Primary developer and solution designer for the reusable attachment platform and global migration.</span></div>
               <details class="content-details story-details">
                 <summary>Read case study</summary>
-              <ol class="story-flow" aria-label="Architecture flow from database files to validated cloud references">
-                <li><i class="ph ph-files" aria-hidden="true"></i>Database files</li><li><i class="ph ph-stack" aria-hidden="true"></i>Restartable batches</li><li><i class="ph ph-cloud-arrow-up" aria-hidden="true"></i>AWS S3</li><li><i class="ph ph-check-circle" aria-hidden="true"></i>Validated references</li>
+              <ol class="story-flow migration-flow" aria-label="Architecture flow from database files to validated cloud references">
+                <li><i class="ph ph-files" aria-hidden="true"></i>Database files</li>
+                <li><i class="ph ph-stack" aria-hidden="true"></i>Restartable batches</li>
+                <li><i class="ph ph-cloud-arrow-up" aria-hidden="true"></i>AWS S3
+                  <span class="migration-batch" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                </li>
+                <li><i class="ph ph-check-circle" aria-hidden="true"></i>Validated references</li>
               </ol>
+              <p class="migration-caption">On restart, completed files stay in S3. Only failed files are retried.</p>
               <dl>
                 <div><dt>Problem</dt><dd>Migrate approximately 10 million database files globally without planned customer downtime.</dd></div>
                 <div><dt>Decisions</dt><dd>Stable object references, authorization-first pre-signed URLs, restartable batches, reconciliation, targeted retries, and a controlled rollback window.</dd></div>
@@ -1136,6 +1142,7 @@
 
       <section class="contact-section" id="contact" aria-labelledby="contact-title">
         <div class="contact-grid" aria-hidden="true"></div>
+        <canvas class="contact-particles" aria-hidden="true"></canvas>
         <div class="shell contact-content">
           <p class="eyebrow"><span></span> Contact</p>
           <h2 id="contact-title">Let’s build systems<br />that <em>last.</em></h2>
