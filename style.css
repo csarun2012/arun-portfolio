@@ -1301,6 +1301,36 @@ main { padding-top: 64px; }
 .button span:first-child { transition: transform 180ms var(--motion-ease); }
 .button:active { transform: translateY(0) scale(.985); }
 
+.button:has(.cta-ripple-arrow)::before { content: none; }
+.cta-ripple-arrow { position: relative; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  :is(a, button):hover .cta-ripple-arrow::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: 28px;
+    height: 28px;
+    top: 50%;
+    left: 50%;
+    color: #86c6ff;
+    background:
+      radial-gradient(circle at 29% 14%, currentColor 1px, transparent 1.6px),
+      radial-gradient(circle at 82% 24%, currentColor 1.2px, transparent 1.8px),
+      radial-gradient(circle at 95% 66%, currentColor .8px, transparent 1.4px),
+      radial-gradient(circle at 54% 92%, currentColor 1px, transparent 1.6px),
+      radial-gradient(circle at 9% 63%, currentColor .8px, transparent 1.4px);
+    opacity: 0;
+    animation: ctaParticleRipple 300ms ease-out;
+  }
+  .button-primary:hover .cta-ripple-arrow::after { color: #c9e7ff; }
+}
+@keyframes ctaParticleRipple {
+  from { opacity: 0; transform: translate(-50%, -50%) scale(.55); }
+  25% { opacity: .95; }
+  to { opacity: 0; transform: translate(-50%, -50%) scale(1.23); }
+}
+
 .reveal-item {
   opacity: 0;
   transform: translate3d(0, 18px, 0);
