@@ -1,4 +1,5 @@
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const fineMouseQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 document.documentElement.classList.add('motion-ready');
 
 const earlierCredentials = document.querySelector('.earlier-credentials');
@@ -82,7 +83,10 @@ if (navigationLinks.length && navigationSections.length) {
     siteHeader?.classList.toggle('is-scrolled', window.scrollY > 24);
     const headerHeight = siteHeader?.offsetHeight || 66;
     const readingLine = window.scrollY + headerHeight + Math.min(window.innerHeight * 0.25, 180);
-    const pageBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
+    const scrollRange = document.documentElement.scrollHeight - window.innerHeight;
+    const pageBottom = window.scrollY >= scrollRange - 4;
+    const progress = scrollRange > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollRange)) : 0;
+    siteHeader?.style.setProperty('--page-progress', progress.toFixed(5));
     let activeSectionId = pageBottom ? navigationSections[navigationSections.length - 1].id : '';
 
     if (!pageBottom) {
@@ -105,13 +109,13 @@ if (navigationLinks.length && navigationSections.length) {
   window.addEventListener('resize', requestNavigationUpdate);
   window.addEventListener('hashchange', requestNavigationUpdate);
   window.addEventListener('load', requestNavigationUpdate);
+  if ('ResizeObserver' in window) new ResizeObserver(requestNavigationUpdate).observe(document.body);
   requestNavigationUpdate();
 }
 
 // Reusable, one-time reveal motion. Classes are applied only when JavaScript is active,
 // keeping every item visible if scripting or IntersectionObserver is unavailable.
 const revealConfigurations = [
-  { selector: '#about .section-heading', stagger: 0, baseDelay: 0 },
   { selector: '#about .about-copy', stagger: 0, baseDelay: 100 },
   { selector: '#about .career-snapshot-row', stagger: 0, baseDelay: 200 },
   { selector: '#expertise .expertise-pillar-header', stagger: 60, baseDelay: 60 },
@@ -120,23 +124,26 @@ const revealConfigurations = [
   { selector: '#expertise .expertise-pillar:nth-child(3) .expertise-card', stagger: 60, baseDelay: 240, maxDelay: 360 },
   { selector: '#expertise .core-stack > span', stagger: 0, baseDelay: 330, maxDelay: 330 },
   { selector: '#expertise .core-stack > strong', stagger: 35, baseDelay: 365, maxDelay: 600 },
-  { selector: '#stories .section-heading, #stories .story-principle', stagger: 0, baseDelay: 0 },
+  { selector: '#stories .story-principle', stagger: 0 },
   { selector: '#stories .story-impact-row > div', stagger: 50, baseDelay: 80 },
   { selector: '#stories .story-card', stagger: 65, baseDelay: 140, maxDelay: 360 },
   { selector: '#stories .leadership-story', stagger: 0, baseDelay: 360, maxDelay: 360 },
-  { selector: '#contact .eyebrow, #contact h2, #contact .contact-content > p:not(.eyebrow)', stagger: 0, baseDelay: 0 },
   { selector: '#contact .contact-email', stagger: 0, baseDelay: 80 },
   { selector: '#contact .contact-links', stagger: 0, baseDelay: 140 },
-  { selector: '#innovation .innovation-content', stagger: 0, baseDelay: 0 },
   { selector: '#innovation .innovation-visual', stagger: 0, baseDelay: 140 },
-  { selector: '.section-heading, .about-copy, .career-snapshot-row, .featured-quote, .expertise-overview', stagger: 0 },
+  { selector: '.about-copy, .career-snapshot-row, .featured-quote', stagger: 0 },
   { selector: '.impact-grid article', stagger: 75 },
   { selector: '.timeline-item', stagger: 55 },
   { selector: '.credential-grid article', stagger: 55 },
-  { selector: '.recommendation-card', stagger: 65 },
   { selector: '#recommendations .show-more', stagger: 0, baseDelay: 195 },
 ];
 const revealItems = new Set();
+const headingGroups = [
+  ...document.querySelectorAll('.section-heading, .selected-work-heading, .skills-heading, .innovation-content, .contact-content')
+].filter(group => group.querySelector('h2') && !group.parentElement.closest('.section-heading'));
+const accentItems = document.querySelectorAll(
+  '.hero-certification, .recognition-featured > article, .north-star-card, .entrepreneur-card, .recommendation-card',
+);
 
 revealConfigurations.forEach(({ selector, stagger, baseDelay = 0, maxDelay = 240 }) => {
   document.querySelectorAll(selector).forEach((element, index) => {
@@ -146,6 +153,16 @@ revealConfigurations.forEach(({ selector, stagger, baseDelay = 0, maxDelay = 240
     element.dataset.revealDelay = String(Math.min(baseDelay + index * stagger, maxDelay));
   });
 });
+// Animate visible text from a near-final state. Keep headings and quotations
+// readable before the observer runs, including on deep links and keyboard focus.
+for (const group of headingGroups) {
+  const heading = group.querySelector('h2');
+  const subtitle = heading.nextElementSibling || group.querySelector(':scope > p:not(.eyebrow)');
+  heading.classList.add('reveal-heading');
+  if (subtitle?.matches('p')) subtitle.classList.add('reveal-subtitle');
+  revealItems.add(group);
+}
+accentItems.forEach(element => revealItems.add(element));
 
 const revealImmediately = (element) => {
   element.classList.add('is-visible', 'reveal-complete');
@@ -250,8 +267,12 @@ if (reducedMotionQuery.matches || !('IntersectionObserver' in window)) {
       observer.unobserve(entry.target);
       const entersDuringInitialLoad = window.scrollY < 8
         && entry.target.getBoundingClientRect().top < window.innerHeight;
-      const delay = (Number(entry.target.dataset.revealDelay) || 0)
-        + (entersDuringInitialLoad ? 620 : 0);
+      const delay = entry.target.classList.contains('reveal-item')
+        ? (Number(entry.target.dataset.revealDelay) || 0) + (entersDuringInitialLoad ? 620 : 0) : 0;
+      if (!delay && !entry.target.classList.contains('reveal-item')) {
+        entry.target.classList.add('is-visible');
+        return;
+      }
       window.setTimeout(() => {
         entry.target.classList.add('is-visible');
         window.setTimeout(() => entry.target.classList.add('reveal-complete'), 700);
@@ -363,31 +384,40 @@ if (experienceTimeline) {
 const metricValues = [...document.querySelectorAll('.impact-grid strong')];
 
 const animateMetric = (element) => {
-  if (reducedMotionQuery.matches) return;
-  if (element.dataset.counted === 'true') return;
-  element.dataset.counted = 'true';
+  if (reducedMotionQuery.matches || document.hidden) return;
   const finalText = element.textContent.trim();
-  const match = finalText.match(/^([\d.]+)(.*)$/);
+  const match = finalText.match(/^(\d+(?:\.\d+)?)(.*)$/);
   if (!match) return;
 
   const target = Number(match[1]);
   const suffix = match[2];
-  const duration = 900;
+  const decimals = match[1].split('.')[1]?.length || 0;
+  // Show intermediate steps for compact values such as 1B+.
+  const precision = Math.max(decimals, target < 2 ? 1 : 0);
+  const duration = 780;
   const startedAt = performance.now();
-  element.setAttribute('aria-label', finalText);
-  element.textContent = `0${suffix}`;
+  const accessibleValue = document.createElement('span');
+  accessibleValue.className = 'sr-only';
+  accessibleValue.textContent = finalText;
+  const digits = document.createElement('span');
+  digits.setAttribute('aria-hidden', 'true');
+  digits.textContent = `0${suffix}`;
+  element.replaceChildren(accessibleValue, digits);
 
   const updateValue = (now) => {
-    if (reducedMotionQuery.matches) {
+    if (reducedMotionQuery.matches || document.hidden) {
       element.textContent = finalText;
       return;
     }
     const progress = Math.min((now - startedAt) / duration, 1);
     const easedProgress = 1 - Math.pow(1 - progress, 3);
-    const value = Number.isInteger(target)
-      ? Math.round(target * easedProgress)
-      : Math.round(target * easedProgress * 10) / 10;
-    element.textContent = progress < 1 ? `${value}${suffix}` : finalText;
+    const value = (target * easedProgress).toFixed(precision);
+    if (progress >= 1 || Number(value) === target) {
+      element.textContent = finalText;
+      return;
+    }
+    const nextText = `${value}${suffix}`;
+    if (digits.textContent !== nextText) digits.textContent = nextText;
     if (progress < 1) window.requestAnimationFrame(updateValue);
   };
 
@@ -398,12 +428,8 @@ if (!reducedMotionQuery.matches && 'IntersectionObserver' in window) {
   const metricObserver = new IntersectionObserver((entries, observer) => {
     entries.forEach((entry) => {
       if (!entry.isIntersecting) return;
-      const index = metricValues.indexOf(entry.target);
-      const entersDuringInitialLoad = window.scrollY < 8
-        && entry.target.getBoundingClientRect().top < window.innerHeight;
       observer.unobserve(entry.target);
-      const delay = Math.max(index, 0) * 80 + (entersDuringInitialLoad ? 620 : 0);
-      window.setTimeout(() => animateMetric(entry.target), delay);
+      animateMetric(entry.target);
     });
   }, { threshold: 0.55 });
 
@@ -598,6 +624,66 @@ if (recommendationButton && extraRecommendations.length) {
 
 const resumeDialog = document.querySelector('#resume-request-dialog');
 const resumeRequestOpeners = [...document.querySelectorAll('[data-resume-request]')];
+const magneticActions = [...document.querySelectorAll('[data-resume-request], .nav-contact, #contact .contact-email')];
+if (magneticActions.length) {
+  let activeAction;
+  let frame = 0;
+  let pointerX;
+  let pointerY;
+  magneticActions.forEach(action => action.classList.add('magnetic-action'));
+  const releaseAction = () => {
+    activeAction?.style.removeProperty('--magnetic-x');
+    activeAction?.style.removeProperty('--magnetic-y');
+    activeAction = null;
+  };
+  const trackAction = () => {
+    frame = 0;
+    let nearest;
+    let nearestDistance = 14;
+    let offsetX;
+    let offsetY;
+    for (const action of magneticActions) {
+      const box = action.getBoundingClientRect();
+      if (!box.width || !box.height || action.matches(':focus-visible')
+          || pointerX < box.left - 20 || pointerX > box.right + 20
+          || pointerY < box.top - 20 || pointerY > box.bottom + 20) continue;
+      // Subtract the current translation so the movement never moves its own target.
+      const [x, y] = getComputedStyle(action).translate.split(' ').map(parseFloat);
+      const dx = pointerX - (box.left + box.width / 2 - (x || 0));
+      const dy = pointerY - (box.top + box.height / 2 - (y || 0));
+      const distance = Math.hypot(Math.max(0, Math.abs(dx) - box.width / 2), Math.max(0, Math.abs(dy) - box.height / 2));
+      if (distance >= nearestDistance) continue;
+      nearest = action;
+      nearestDistance = distance;
+      offsetX = 5 * Math.max(-1, Math.min(1, dx / (box.width / 2)));
+      offsetY = 4 * Math.max(-1, Math.min(1, dy / (box.height / 2)));
+    }
+    if (activeAction !== nearest) releaseAction();
+    if (!nearest) return;
+    const strength = 1 - nearestDistance / 14;
+    activeAction = nearest;
+    nearest.style.setProperty('--magnetic-x', `${offsetX * strength}px`);
+    nearest.style.setProperty('--magnetic-y', `${offsetY * strength}px`);
+  };
+  const resetMagnet = () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    releaseAction();
+  };
+  document.addEventListener('pointermove', event => {
+    if (!fineMouseQuery.matches || reducedMotionQuery.matches || event.pointerType !== 'mouse') return;
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!frame) frame = requestAnimationFrame(trackAction);
+  }, { passive: true });
+  document.addEventListener('pointercancel', resetMagnet);
+  document.documentElement.addEventListener('pointerleave', resetMagnet);
+  window.addEventListener('scroll', resetMagnet, { passive: true });
+  window.addEventListener('blur', resetMagnet);
+  window.addEventListener('focusin', resetMagnet);
+  fineMouseQuery.addEventListener('change', resetMagnet);
+  reducedMotionQuery.addEventListener('change', resetMagnet);
+}
 const resumeRequestForm = resumeDialog?.querySelector('#resume-request-form');
 const resumeDialogCloseButtons = resumeDialog
   ? [...resumeDialog.querySelectorAll('[data-resume-dialog-close], [data-resume-dialog-cancel], [data-resume-dialog-done]')]
@@ -607,12 +693,17 @@ const resumeFormStatus = resumeDialog?.querySelector('[data-resume-form-status]'
 const resumeSubmitButton = resumeDialog?.querySelector('[data-resume-submit]');
 const resumeSubmitLabel = resumeDialog?.querySelector('[data-resume-submit-label]');
 const resumeSuccess = resumeDialog?.querySelector('[data-resume-success]');
+const resumeTitle = resumeDialog?.querySelector('#resume-request-title');
+const resumeFormTitle = resumeTitle?.textContent;
+const resumeFormDescription = resumeDialog?.getAttribute('aria-describedby');
 const resumeEmailField = resumeRequestForm?.elements.namedItem('email');
 const resumeMessageField = resumeRequestForm?.elements.namedItem('message');
 const resumeCharacterCount = resumeDialog?.querySelector('[data-resume-character-count]');
 const resumeDownloadButton = resumeDialog?.querySelector('[data-resume-download]');
 const resumeDownloadMeta = resumeDialog?.querySelector('[data-resume-download-meta]');
 const resumeSuccessMessage = resumeDialog?.querySelector('[data-resume-success-message]');
+const resumeAllowance = resumeDialog?.querySelector('[data-resume-allowance]');
+const resumeExpiry = resumeDialog?.querySelector('[data-resume-expiry]');
 let resumeDownloadToken = '';
 let resumeDownloadsRemaining = 0;
 let resumeDownloadPending = false;
@@ -626,6 +717,10 @@ let resumeTurnstileScriptPromise = null;
 
 const setResumeStatus = (message = '') => {
   if (resumeFormStatus) resumeFormStatus.textContent = message;
+};
+
+const updateResumeAllowance = () => {
+  resumeAllowance.textContent = `${resumeDownloadsRemaining} download${resumeDownloadsRemaining === 1 ? '' : 's'} remaining`;
 };
 
 const validateResumeEmail = () => {
@@ -712,6 +807,9 @@ const resetResumeDialog = () => {
   resumeRequestForm?.reset();
   resumeRequestForm?.removeAttribute('hidden');
   if (resumeSuccess) resumeSuccess.hidden = true;
+  delete resumeDialog.dataset.delivery;
+  resumeTitle.textContent = resumeFormTitle;
+  resumeDialog.setAttribute('aria-describedby', resumeFormDescription);
   resumeRequestSucceeded = false;
   resumeDownloadToken = '';
   resumeDownloadsRemaining = 0;
@@ -736,6 +834,10 @@ const openResumeDialog = (opener) => {
   resumeReturnFocus = opener || document.activeElement;
   document.body.classList.add('resume-dialog-open');
   resumeDialog.showModal();
+  if (resumeRequestSucceeded) {
+    resumeTitle.focus();
+    return;
+  }
   resumeDialog.querySelector('input')?.focus();
   renderResumeTurnstile();
 };
@@ -772,6 +874,35 @@ resumeDialog?.addEventListener('click', (event) => {
 resumeMessageField?.addEventListener('input', () => {
   if (resumeCharacterCount) resumeCharacterCount.textContent = `${resumeMessageField.value.length} / 1000`;
 });
+
+const showResumeDelivery = (result) => {
+  resumeDownloadToken = typeof result.token === 'string' ? result.token : '';
+  resumeDownloadsRemaining = result.remainingDeliveries || 0;
+  if (resumeDownloadButton) {
+    resumeDownloadButton.hidden = !resumeDownloadToken;
+    resumeDownloadButton.disabled = resumeDownloadPending || resumeDownloadsRemaining < 1;
+  }
+  resumeDialog.dataset.delivery = resumeDownloadToken ? 'download' : 'email';
+  resumeTitle.textContent = resumeDownloadToken ? 'Arun’s résumé is ready' : 'Check your inbox';
+  resumeSuccessMessage.textContent = resumeDownloadToken
+    ? 'We’ve also emailed you a private link for later.'
+    : 'Use the private link in your email to download Arun’s résumé.';
+  resumeDialog.setAttribute('aria-describedby', 'resume-delivery-message');
+  resumeDownloadMeta.hidden = !resumeDownloadToken;
+  if (resumeDownloadToken) {
+    const expires = new Date(result.expiresAt);
+    resumeExpiry.textContent = Number.isFinite(expires.getTime())
+      ? 'Expires ' + expires.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+      : 'Valid for seven days';
+    updateResumeAllowance();
+  }
+  resumeRequestSucceeded = true;
+  resumeRequestForm.hidden = true;
+  if (resumeSuccess) {
+    resumeSuccess.hidden = false;
+    if (resumeDialog.open) resumeTitle.focus();
+  }
+};
 
 resumeRequestForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
@@ -845,23 +976,7 @@ resumeRequestForm?.addEventListener('submit', async (event) => {
       throw failure;
     }
 
-    resumeDownloadToken = typeof result.token === 'string' ? result.token : '';
-    resumeDownloadsRemaining = result.remainingDeliveries || 0;
-    if (resumeDownloadButton) {
-      resumeDownloadButton.hidden = !resumeDownloadToken;
-      resumeDownloadButton.disabled = resumeDownloadPending;
-    }
-    resumeSuccessMessage.textContent = resumeDownloadToken
-      ? 'Download it now. We’ve also emailed you a link for later.'
-      : 'Your request was already received. Please use the access link in your inbox.';
-    resumeDownloadMeta.hidden = !resumeDownloadToken;
-    resumeDownloadMeta.textContent = 'Access expires in seven days · 3 downloads remaining';
-    resumeRequestSucceeded = true;
-    resumeRequestForm.hidden = true;
-    if (resumeSuccess) {
-      resumeSuccess.hidden = false;
-      resumeSuccess.focus();
-    }
+    showResumeDelivery(result);
     setResumeStatus();
   } catch (error) {
     setResumeStatus(
@@ -894,7 +1009,11 @@ resumeDownloadButton?.addEventListener('click', async () => {
     if (!response.ok) {
       const result = await response.json().catch(() => ({}));
       if (token !== resumeDownloadToken) return;
-      if (['LIMIT_REACHED', 'EXPIRED_LINK', 'INVALID_LINK'].includes(result.code)) resumeDownloadsRemaining = 0;
+      if (['LIMIT_REACHED', 'EXPIRED_LINK', 'INVALID_LINK'].includes(result.code)) {
+        resumeDownloadsRemaining = 0;
+        updateResumeAllowance();
+        resumeDownloadMeta.hidden = result.code !== 'LIMIT_REACHED';
+      }
       resumeSuccessMessage.textContent = result.message || 'Download unavailable. Please try again.';
       return;
     }
@@ -914,13 +1033,13 @@ resumeDownloadButton?.addEventListener('click', async () => {
     resumeDownloadsRemaining = Number.isInteger(used) && Number.isInteger(maximum) && maximum >= used
       ? maximum - used : Math.max(0, resumeDownloadsRemaining - 1);
     resumeSuccessMessage.textContent = 'Your download has started. The emailed link uses the same download allowance.';
-    resumeDownloadMeta.textContent = 'Access expires in seven days · ' + resumeDownloadsRemaining + ' downloads remaining';
+    updateResumeAllowance();
   } catch {
     if (token === resumeDownloadToken) resumeSuccessMessage.textContent = 'The download could not be completed. Please try again or use your emailed link.';
   } finally {
     resumeDownloadPending = false;
     resumeDownloadButton.removeAttribute('aria-busy');
-    resumeDownloadButton.textContent = 'Download resume';
+    resumeDownloadButton.textContent = 'Download PDF';
     resumeDownloadButton.disabled = resumeDownloadsRemaining < 1;
   }
 });
@@ -930,14 +1049,24 @@ if (window.location.hash === '#request-resume') {
   window.requestAnimationFrame(() => openResumeDialog(resumeRequestOpeners[0]));
 }
 
-document.querySelector('[data-copy-email]')?.addEventListener('click', async () => {
+const copyEmailButton = document.querySelector('[data-copy-email]');
+let copyIconReset;
+copyEmailButton?.addEventListener('click', async () => {
   const status = document.querySelector('[data-copy-email-status]');
+  const icon = copyEmailButton.querySelector('i');
   try {
     await navigator.clipboard.writeText('csarun.careers@gmail.com');
-    status.textContent = 'Email address copied.';
   } catch {
+    clearTimeout(copyIconReset);
+    icon.classList.replace('ph-check-circle', 'ph-copy');
     status.textContent = 'Please copy this address: csarun.careers@gmail.com';
+    return;
   }
+  status.textContent = 'Email address copied.';
+  icon.classList.replace('ph-copy', 'ph-check-circle');
+  clearTimeout(copyIconReset);
+  copyIconReset = setTimeout(() => icon.classList.replace('ph-check-circle', 'ph-copy'), 1800);
+  copyEmailButton.dispatchEvent(new Event('emailcopied'));
 });
 
 document.querySelectorAll('[data-linkedin-announcement]').forEach(announcement => {
@@ -985,23 +1114,100 @@ document.querySelectorAll('.work-preview-copy > a[href^="#story-"], .skills-link
   });
 });
 
-// A shallow fold of grains frames the contact actions. Rasterize it on entry
-// and resize only. CSS handles the brief settling motion.
+// A shallow fold of grains frames the contact actions.
 const contactParticles = document.querySelector('.contact-particles');
 if (contactParticles && 'IntersectionObserver' in window && 'ResizeObserver' in window) {
+  const contact = contactParticles.closest('.contact-section');
   let inView = false;
-  let lastSize = '';
-  const paintWave = () => {
+  let frame = 0;
+  let lastFrame = 0;
+  let phase = 0;
+  let ctx;
+  let particles;
+  let bounds;
+  let mouse;
+  let cursorX = 0;
+  let cursorY = 0;
+  let strength = 0;
+  let crestStarted = null;
+  const crestDuration = 560;
+  const schedule = () => {
+    if (!frame && inView && !document.hidden && ctx) frame = requestAnimationFrame(paintWave);
+  };
+  function paintWave(now) {
+    frame = 0;
+    if (!inView || document.hidden) return;
+    const staticWave = reducedMotionQuery.matches;
+    const elapsed = lastFrame ? Math.min(now - lastFrame, 80) : 33;
+    const interval = mouse || strength > 0 || crestStarted !== null ? 16 : 32;
+    if (!staticWave && elapsed < interval) {
+      schedule();
+      return;
+    }
+    lastFrame = now;
+    if (!staticWave) phase += elapsed * 0.00048;
+    if (mouse) {
+      const follow = 1 - Math.exp(-elapsed / 66);
+      cursorX += (mouse.x - cursorX) * follow;
+      cursorY += (mouse.y - cursorY) * follow;
+    }
+    const target = !staticWave && mouse ? 1 : 0;
+    strength = staticWave ? 0 : target + (strength - target) * Math.exp(-elapsed / (target ? 100 : 130));
+    if (strength < 0.001) strength = 0;
+    const sine = staticWave ? 0 : Math.sin(phase);
+    const cosine = staticWave ? 0 : Math.cos(phase);
+    let crest = 0;
+    if (crestStarted !== null) {
+      const progress = Math.max(0, (now - crestStarted) / crestDuration);
+      if (progress >= 1 || staticWave) crestStarted = null;
+      else crest = Math.sin(Math.PI * progress) ** 2;
+    }
+    ctx.clearRect(0, 0, bounds.width, bounds.height);
+    for (const layer of particles) {
+      ctx.fillStyle = layer.color;
+      for (const grain of layer.points) {
+        let x = grain.x + 3 * (grain.sin * cosine + grain.cos * sine);
+        let y = grain.y + 5 * (grain.cos * cosine - grain.sin * sine);
+        if (crest && grain.crestWeight) {
+          const pull = crest * grain.crestWeight;
+          x += (bounds.crestX - grain.x) * 0.22 * pull;
+          y -= bounds.crestLift * pull;
+        }
+        if (strength) {
+          const dx = x - cursorX;
+          const dy = y - cursorY;
+          const distanceSquared = dx * dx + dy * dy;
+          if (distanceSquared < 8100) {
+            const falloff = 1 - distanceSquared / 8100;
+            const repel = 12 * strength * falloff * falloff / Math.sqrt(distanceSquared + 120);
+            x += dx * repel;
+            y += dy * repel;
+          }
+        }
+        ctx.fillRect(x, y, grain.size, grain.size);
+      }
+    }
+    contactParticles.classList.add('is-settled');
+    if (!staticWave) schedule();
+  }
+
+  const measureWave = () => {
     if (!inView) return;
     const width = contactParticles.clientWidth;
     const height = contactParticles.clientHeight;
     if (!width || !height) return;
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1400000 / (width * height)));
-    const size = [width, height, ratio].join('/');
-    if (size === lastSize) return;
-    const ctx = contactParticles.getContext('2d');
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.25, Math.sqrt(850000 / (width * height)));
+    if (bounds?.width === width && bounds.height === height && bounds.ratio === ratio) {
+      schedule();
+      return;
+    }
+    ctx = contactParticles.getContext('2d');
     if (!ctx) return;
-    lastSize = size;
+    const crestX = width * 0.81;
+    const crestY = height * 0.73;
+    const crestRadius = Math.min(64, width * 0.095);
+    const crestDepth = Math.min(40, height * 0.2);
+    bounds = { width, height, ratio, crestX, crestLift: Math.min(16, height * 0.105) };
     contactParticles.width = Math.round(width * ratio);
     contactParticles.height = Math.round(height * ratio);
     ctx.scale(ratio, ratio);
@@ -1011,7 +1217,12 @@ if (contactParticles && 'IntersectionObserver' in window && 'ResizeObserver' in 
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
       return seed / 4294967296;
     };
-    const count = Math.min(14500, Math.round(width * 6));
+    const count = Math.min(6500, Math.round(width * 5));
+    particles = [
+      { color: 'rgba(80,143,206,.24)', points: [] },
+      { color: 'rgba(80,143,206,.34)', points: [] },
+      { color: 'rgba(154,205,255,.46)', points: [] },
+    ];
     const tau = Math.PI * 2;
     for (let i = 0; i < count; i++) {
       const u = sample();
@@ -1023,30 +1234,65 @@ if (contactParticles && 'IntersectionObserver' in window && 'ResizeObserver' in 
       const depth = (v - 0.5) + 0.27 * Math.sin(fold);
       const y = height * (center + (0.15 + edge * 0.35) * depth + 0.037 * Math.sin(2 * tau * u));
       const x = width * u + 4 * Math.sin(fold);
-      const diameter = 0.7 + grain * grain * 1.15;
-      ctx.fillStyle = grain > 0.74 ? '#9acdff' : '#508fce';
-      ctx.globalAlpha = (0.16 + 0.34 * grain) * (0.55 + 0.45 * edge);
-      ctx.fillRect(x, y, diameter, diameter);
+      // Select one small patch of the right fold when building the canvas.
+      const distance = ((x - crestX) / crestRadius) ** 2 + ((y - crestY) / crestDepth) ** 2;
+      const crestWeight = Math.max(0, 1 - distance) ** 2;
+      const drift = tau * (1.7 * u + v * 0.35);
+      const layer = grain < 0.52 ? 0 : grain < 0.83 ? 1 : 2;
+      particles[layer].points.push({ x, y, crestWeight, size: 0.7 + grain * grain * 1.15, sin: Math.sin(drift), cos: Math.cos(drift) });
     }
-    contactParticles.classList.add('is-settled');
+    schedule();
   };
-  const contactSize = new ResizeObserver(paintWave);
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    frame = lastFrame = 0;
+    crestStarted = null;
+    mouse = undefined;
+    strength = 0;
+  };
+  const contactSize = new ResizeObserver(measureWave);
   const contactVisibility = new IntersectionObserver(([entry]) => {
     inView = entry.isIntersecting;
     if (inView) {
       contactSize.observe(contactParticles);
-      paintWave();
+      measureWave();
     } else {
       contactSize.disconnect();
+      stop();
     }
   });
   contactVisibility.observe(contactParticles);
+  copyEmailButton?.addEventListener('emailcopied', () => {
+    if (!inView || !ctx || document.hidden || reducedMotionQuery.matches || crestStarted !== null) return;
+    crestStarted = performance.now();
+    schedule();
+  });
+  contact.addEventListener('pointermove', event => {
+    if (!inView || !fineMouseQuery.matches || reducedMotionQuery.matches || event.pointerType !== 'mouse') return;
+    const rect = contactParticles.getBoundingClientRect();
+    if (event.clientY < rect.top - 70 || event.clientY > rect.bottom) {
+      mouse = undefined;
+      return;
+    }
+    mouse = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    if (strength === 0) {
+      cursorX = mouse.x;
+      cursorY = mouse.y;
+    }
+  }, { passive: true });
+  contact.addEventListener('pointerleave', () => { mouse = undefined; });
+  contact.addEventListener('pointercancel', () => { mouse = undefined; });
+  window.addEventListener('scroll', () => { mouse = undefined; }, { passive: true });
+  window.addEventListener('blur', () => { mouse = undefined; });
+  fineMouseQuery.addEventListener('change', () => { mouse = undefined; });
+  reducedMotionQuery.addEventListener('change', () => { stop(); schedule(); });
+  document.addEventListener('visibilitychange', () => { stop(); schedule(); });
 }
 
 // Keep the portrait stationary; only the surrounding halo follows a fine pointer.
 const heroSpotlight = document.querySelector('.hero-visual');
 const heroSection = document.querySelector('.hero');
-const heroFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+const heroFinePointer = fineMouseQuery;
 if (heroSpotlight && heroSection) {
   let spotlightFrame = 0;
   let spotlightX = 0;

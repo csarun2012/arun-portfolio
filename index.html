@@ -1174,19 +1174,30 @@
     >
       <div class="resume-dialog-panel">
         <div class="resume-dialog-header">
+          <svg class="resume-document" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <g class="resume-document-page">
+              <path d="M10 3h20l10 10v29a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="currentColor" fill-opacity=".06"/>
+              <path d="M30 3v10h10M15 20h12"/>
+              <path d="M15 27h17m-17 6h12" opacity=".55"/>
+            </g>
+            <path class="resume-document-check" pathLength="1" d="m27 12 4 4 11-12" stroke-width="3"/>
+            <g class="resume-document-envelope">
+              <rect x="4" y="10" width="40" height="28" rx="4" fill="currentColor" fill-opacity=".06"/>
+              <path d="m6 13 16 13a3 3 0 0 0 4 0l16-13"/>
+            </g>
+          </svg>
           <div>
             <p class="eyebrow"><span></span> Private access</p>
-            <h2 id="resume-request-title">Get My Resume</h2>
+            <h2 id="resume-request-title" tabindex="-1">Get My Resume</h2>
           </div>
           <button class="resume-dialog-close" type="button" aria-label="Close resume request" data-resume-dialog-close>×</button>
         </div>
 
         <div class="resume-dialog-content">
-          <p id="resume-request-description">
-            Share a few professional details to download it now. I'll also email you a private link valid for seven days.
-          </p>
-
           <form id="resume-request-form" novalidate>
+            <p id="resume-request-description">
+              Share a few professional details to download it now. I'll also email you a private link valid for seven days.
+            </p>
             <div class="resume-form-grid">
               <label class="resume-field">
                 <span>Name <em aria-hidden="true">*</em></span>
@@ -1231,12 +1242,10 @@
             </div>
           </form>
 
-          <div class="resume-success" data-resume-success hidden tabindex="-1" role="status" aria-live="polite">
-            <span class="resume-success-icon" aria-hidden="true"><i class="ph ph-check"></i></span>
-            <h3>Your resume is ready</h3>
-            <p data-resume-success-message>Download it now. We’ve also emailed you a link for later.</p>
-            <p data-resume-download-meta>Access expires in seven days · 3 downloads remaining</p>
-            <button class="button button-primary" type="button" data-resume-download hidden>Download resume</button>
+          <div class="resume-success" data-resume-success hidden>
+            <button class="button button-primary" type="button" data-resume-download hidden>Download PDF</button>
+            <p data-resume-download-meta hidden><span data-resume-expiry></span> · <span data-resume-allowance></span></p>
+            <p id="resume-delivery-message" data-resume-success-message role="status"></p>
             <button class="button button-secondary" type="button" data-resume-dialog-done>Close</button>
           </div>
         </div>

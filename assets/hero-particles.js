@@ -127,7 +127,7 @@ const vertexSource = `
     // A compact falloff gently parts nearby grains and relaxes as the pointer leaves.
     vec2 away = position - uPointer.xy;
     float distanceToPointer = length(away);
-    float reach = mix(115.0, min(95.0, radius * 0.85), gather);
+    float reach = mix(128.0, min(95.0, radius * 0.85), gather);
     float influence = 1.0 - smoothstep(0.0, reach, distanceToPointer);
     position += away / sqrt(dot(away, away) + 100.0) * influence * influence
       * uPointer.z * mix(14.0, 5.0, gather) * (1.0 - dispersion);
@@ -310,6 +310,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
   let pointerX = 0;
   let pointerY = 0;
   let pointerInside = false;
+  let pointerStrength = 1;
 
   function requestRender() {
     if (paused && !dirty) return;
@@ -330,7 +331,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
     const pointerEnabled = finePointer.matches && pointerInside && !paused;
     const localX = pointerX - layout.left;
     const localY = pointerY + scroll - layout.top;
-    const strengthGoal = pointerEnabled ? 1 : 0;
+    const strengthGoal = pointerEnabled ? pointerStrength : 0;
     const rotationX = pointerEnabled ? clamp((localX / layout.width - 0.5) * 0.22, -0.11, 0.11) : 0;
     const rotationY = pointerEnabled ? clamp((localY / layout.seam - 0.5) * 0.16, -0.08, 0.08) : 0;
     const pointerMoving = !paused && (Math.abs(cursor.strength - strengthGoal) > 0.001 ||
@@ -468,6 +469,7 @@ export function initHeroParticles(canvas, scene, staticHero) {
     if (!layout || !finePointer.matches || event.pointerType !== 'mouse' || paused) return;
     pointerX = event.clientX;
     pointerY = event.clientY;
+    pointerStrength = event.target.closest('a, button') ? 0.35 : 1;
     if (!pointerInside && cursor.strength < 0.01) {
       cursor.x = pointerX - layout.left;
       cursor.y = pointerY + window.scrollY - layout.top;
